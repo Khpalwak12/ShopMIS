@@ -8,8 +8,11 @@ import {
 } from 'lucide-react'
 
 import api from '../../services/api'
+import useNotice from '../../hooks/useNotice'
 
 export default function Stock() {
+    const { showSuccess, showError } = useNotice()
+
     const [stockEntries, setStockEntries] = useState([])
     const [factories, setFactories] = useState([])
     const [designs, setDesigns] = useState([])
@@ -235,7 +238,7 @@ export default function Stock() {
                 })),
             }
 
-            await api.post(
+            const response = await api.post(
                 '/stock-entries',
                 payload
             )
@@ -243,13 +246,19 @@ export default function Stock() {
             closeModal()
             fetchData()
 
+            showSuccess(
+                response.data?.message ||
+                    'Stock entry created successfully.',
+                'Stock Created'
+            )
         } catch (error) {
-
             console.error(error)
 
-            if (error.response?.data?.message) {
-                alert(error.response.data.message)
-            }
+            showError(
+                error.response?.data?.message ||
+                    'Failed to save stock entry.',
+                'Save Failed'
+            )
         }
     }
 
@@ -264,20 +273,25 @@ export default function Stock() {
         }
 
         try {
-
-            await api.delete(
+            const response = await api.delete(
                 `/stock-entries/${id}`
             )
 
             fetchData()
 
+            showSuccess(
+                response.data?.message ||
+                    'Stock entry deleted successfully.',
+                'Stock Deleted'
+            )
         } catch (error) {
-
             console.error(error)
 
-            if (error.response?.data?.message) {
-                alert(error.response.data.message)
-            }
+            showError(
+                error.response?.data?.message ||
+                    'Failed to delete stock entry.',
+                'Delete Failed'
+            )
         }
     }
 

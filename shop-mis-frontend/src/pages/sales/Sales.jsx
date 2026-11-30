@@ -8,8 +8,10 @@ import {
 } from 'lucide-react'
 
 import api from '../../services/api'
+import useNotice from '../../hooks/useNotice'
 
 export default function Sales() {
+    const { showSuccess, showError } = useNotice()
 
     const [sales, setSales] = useState([])
     const [customers, setCustomers] = useState([])
@@ -486,28 +488,29 @@ export default function Sales() {
             }
 
 
-            await api.post(
+            const response = await api.post(
                 '/sales',
                 payload
             )
-
 
             closeModal()
 
             fetchData()
 
-
+            showSuccess(
+                response.data?.message ||
+                    'Sale created successfully.',
+                'Sale Created'
+            )
         } catch (error) {
-
             console.error(error)
 
-            alert(
+            showError(
                 error.response?.data?.message ||
-                'Failed to create sale'
+                    'Failed to create sale.',
+                'Save Failed'
             )
-
         }
-
     }
 
 

@@ -8,8 +8,10 @@ import {
 } from 'lucide-react'
 
 import api from '../../services/api'
+import useNotice from '../../hooks/useNotice'
 
 export default function Designs() {
+    const { showSuccess, showError } = useNotice()
     const [designs, setDesigns] = useState([])
     const [factories, setFactories] = useState([])
     const [colors, setColors] = useState([])
@@ -122,29 +124,30 @@ export default function Designs() {
         e.preventDefault()
 
         try {
+            const isEditing = Boolean(editingDesign)
 
-            if (editingDesign) {
-
-                await api.put(
-                    `/designs/${editingDesign.id}`,
-                    form
-                )
-
-            } else {
-
-                await api.post('/designs', form)
-
-            }
+            const response = isEditing
+                ? await api.put(`/designs/${editingDesign.id}`, form)
+                : await api.post('/designs', form)
 
             closeModal()
             fetchData()
 
+            showSuccess(
+                response.data?.message ||
+                    (isEditing
+                        ? 'Design updated successfully.'
+                        : 'Design created successfully.'),
+                isEditing ? 'Design Updated' : 'Design Created'
+            )
         } catch (error) {
             console.error(error)
 
-            if (error.response?.data?.message) {
-                alert(error.response.data.message)
-            }
+            showError(
+                error.response?.data?.message ||
+                    'Failed to save design.',
+                'Save Failed'
+            )
         }
     }
 
@@ -159,18 +162,23 @@ export default function Designs() {
         }
 
         try {
-
-            await api.delete(`/designs/${id}`)
+            const response = await api.delete(`/designs/${id}`)
 
             fetchData()
 
+            showSuccess(
+                response.data?.message ||
+                    'Design deleted successfully.',
+                'Design Deleted'
+            )
         } catch (error) {
-
             console.error(error)
 
-            if (error.response?.data?.message) {
-                alert(error.response.data.message)
-            }
+            showError(
+                error.response?.data?.message ||
+                    'Failed to delete design.',
+                'Delete Failed'
+            )
         }
     }
 

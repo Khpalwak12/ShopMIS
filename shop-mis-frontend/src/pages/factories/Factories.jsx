@@ -5,18 +5,19 @@ import {
     Pencil,
     Trash2,
     X,
-    CheckCircle2,
 } from 'lucide-react'
 import api from '../../services/api'
+import useNotice from '../../hooks/useNotice'
 
 export default function Factories() {
     const [factories, setFactories] = useState([])
     const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState('')
 
+    const { showSuccess, showError } = useNotice()
+
     const [showModal, setShowModal] = useState(false)
     const [editingFactory, setEditingFactory] = useState(null)
-    const [notice, setNotice] = useState(null)
 
     const [form, setForm] = useState({
         name: '',
@@ -69,18 +70,6 @@ export default function Factories() {
         fetchFactories()
     }, [])
 
-    useEffect(() => {
-        if (!notice?.autoClose) {
-            return
-        }
-
-        const timer = window.setTimeout(() => {
-            setNotice(null)
-        }, 3000)
-
-        return () => window.clearTimeout(timer)
-    }, [notice])
-
     const openCreateModal = () => {
         setEditingFactory(null)
 
@@ -123,23 +112,34 @@ export default function Factories() {
         e.preventDefault()
 
         try {
-            if (editingFactory) {
-                await api.put(
-                    `/factories/${editingFactory.id}`,
-                    form
-                )
-            } else {
-                await api.post(
-                    '/factories',
-                    form
-                )
-            }
+            const isEditing = Boolean(editingFactory)
+
+            const response = isEditing
+                ? await api.put(
+                      `/factories/${editingFactory.id}`,
+                      form
+                  )
+                : await api.post('/factories', form)
 
             await fetchFactories()
 
             closeModal()
+
+            showSuccess(
+                response.data?.message ||
+                    (isEditing
+                        ? 'Factory updated successfully.'
+                        : 'Factory created successfully.'),
+                isEditing ? 'Factory Updated' : 'Factory Created'
+            )
         } catch (error) {
             console.error('Save Factory Error:', error)
+
+            showError(
+                error.response?.data?.message ||
+                    'Failed to save factory.',
+                'Save Failed'
+            )
         }
     }
 
@@ -153,29 +153,23 @@ export default function Factories() {
         }
 
         try {
-            setNotice(null)
-
             const response = await api.delete(`/factories/${id}`)
 
             await fetchFactories()
 
-            setNotice({
-                type: 'success',
-                autoClose: true,
-                message:
-                    response.data?.message ||
+            showSuccess(
+                response.data?.message ||
                     'Factory deleted successfully.',
-            })
+                'Factory Deleted'
+            )
         } catch (error) {
             console.error(error)
 
-            setNotice({
-                type: 'error',
-                autoClose: false,
-                message:
-                    error.response?.data?.message ||
+            showError(
+                error.response?.data?.message ||
                     'Failed to delete factory.',
-            })
+                'Delete Failed'
+            )
         }
     }
 
@@ -219,57 +213,6 @@ export default function Factories() {
                 </button>
 
             </div>
-
-            {/* Notice Dialog */}
-            {notice && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div
-                        className="absolute inset-0 bg-black/40"
-                        onClick={() => setNotice(null)}
-                    />
-
-                    <div className="relative w-full max-w-sm rounded-xl bg-white p-6 text-center shadow-xl">
-                        <button
-                            type="button"
-                            onClick={() => setNotice(null)}
-                            className="absolute right-3 top-3 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                            aria-label="Close message"
-                        >
-                            <X size={18} />
-                        </button>
-
-                        <div
-                            className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${
-                                notice.type === 'success'
-                                    ? 'bg-green-100 text-green-600'
-                                    : 'bg-red-100 text-red-600'
-                            }`}
-                        >
-                            {notice.type === 'success' ? (
-                                <CheckCircle2 size={26} />
-                            ) : (
-                                <X size={26} />
-                            )}
-                        </div>
-
-                        <h3 className="mt-4 text-base font-semibold text-slate-800">
-                            {notice.type === 'success'
-                                ? 'Factory Deleted'
-                                : 'Delete Failed'}
-                        </h3>
-
-                        <p className="mt-2 text-sm text-slate-600">
-                            {notice.message}
-                        </p>
-
-                        {notice.autoClose && (
-                            <p className="mt-3 text-xs text-slate-400">
-                                This window will close automatically.
-                            </p>
-                        )}
-                    </div>
-                </div>
-            )}
 
             {/* Search */}
 

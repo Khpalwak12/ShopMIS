@@ -8,8 +8,10 @@ import {
 } from 'lucide-react'
 
 import api from '../../services/api'
+import useNotice from '../../hooks/useNotice'
 
 export default function Colors() {
+    const { showSuccess, showError } = useNotice()
 
     const [colors, setColors] = useState([])
     const [loading, setLoading] = useState(true)
@@ -60,33 +62,30 @@ export default function Colors() {
         e.preventDefault()
 
         try {
+            const isEditing = Boolean(editingColor)
 
-            if (editingColor) {
-
-                await api.put(
-                    `/colors/${editingColor.id}`,
-                    {
-                        name,
-                    }
-                )
-
-            } else {
-
-                await api.post('/colors', {
-                    name,
-                })
-
-            }
+            const response = isEditing
+                ? await api.put(`/colors/${editingColor.id}`, { name })
+                : await api.post('/colors', { name })
 
             closeModal()
             fetchColors()
 
+            showSuccess(
+                response.data?.message ||
+                    (isEditing
+                        ? 'Color updated successfully.'
+                        : 'Color created successfully.'),
+                isEditing ? 'Color Updated' : 'Color Created'
+            )
         } catch (error) {
             console.error(error)
 
-            if (error.response?.data?.message) {
-                alert(error.response.data.message)
-            }
+            showError(
+                error.response?.data?.message ||
+                    'Failed to save color.',
+                'Save Failed'
+            )
         }
     }
 
@@ -101,18 +100,23 @@ export default function Colors() {
         }
 
         try {
-
-            await api.delete(`/colors/${id}`)
+            const response = await api.delete(`/colors/${id}`)
 
             fetchColors()
 
+            showSuccess(
+                response.data?.message ||
+                    'Color deleted successfully.',
+                'Color Deleted'
+            )
         } catch (error) {
-
             console.error(error)
 
-            if (error.response?.data?.message) {
-                alert(error.response.data.message)
-            }
+            showError(
+                error.response?.data?.message ||
+                    'Failed to delete color.',
+                'Delete Failed'
+            )
         }
     }
 

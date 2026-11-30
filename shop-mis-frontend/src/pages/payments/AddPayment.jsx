@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
+import useNotice from '../../hooks/useNotice'
 
 export default function AddPayment() {
     const navigate = useNavigate()
+    const { showSuccess, showError } = useNotice()
 
     const [customers, setCustomers] = useState([])
     const [sales, setSales] = useState([])
@@ -155,13 +157,19 @@ export default function AddPayment() {
         try {
             setLoading(true)
 
-            await api.post('/payments', {
+            const response = await api.post('/payments', {
                 customer_id: Number(formData.customer_id),
                 sale_id: Number(formData.sale_id),
                 amount: Number(formData.amount),
                 payment_date: formData.payment_date,
                 notes: formData.notes || null,
             })
+
+            showSuccess(
+                response.data?.message ||
+                    'Payment recorded successfully.',
+                'Payment Recorded'
+            )
 
             navigate('/payments')
         } catch (error) {
@@ -172,6 +180,7 @@ export default function AddPayment() {
                 'Failed to save payment.'
 
             setError(message)
+            showError(message, 'Save Failed')
         } finally {
             setLoading(false)
         }

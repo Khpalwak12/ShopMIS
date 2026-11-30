@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import api from '../services/api'
+import useNotice from './useNotice'
 
 export default function useCrud(endpoint) {
+    const { showSuccess, showError } = useNotice()
+
     const [data, setData] = useState([])
     const [loading, setLoading] = useState(false)
     const [saving, setSaving] = useState(false)
@@ -32,18 +35,26 @@ export default function useCrud(endpoint) {
             setSaving(true)
             setError('')
 
-            await api.post(endpoint, payload)
+            const response = await api.post(endpoint, payload)
 
             await fetchData()
+
+            showSuccess(
+                response.data?.message ||
+                    'Record created successfully.',
+                'Created'
+            )
 
             return true
         } catch (error) {
             console.error(error)
 
-            setError(
+            const message =
                 error.response?.data?.message ||
                 'Unable to create data.'
-            )
+
+            setError(message)
+            showError(message, 'Create Failed')
 
             return false
         } finally {
@@ -56,18 +67,29 @@ export default function useCrud(endpoint) {
             setSaving(true)
             setError('')
 
-            await api.put(`${endpoint}/${id}`, payload)
+            const response = await api.put(
+                `${endpoint}/${id}`,
+                payload
+            )
 
             await fetchData()
+
+            showSuccess(
+                response.data?.message ||
+                    'Record updated successfully.',
+                'Updated'
+            )
 
             return true
         } catch (error) {
             console.error(error)
 
-            setError(
+            const message =
                 error.response?.data?.message ||
                 'Unable to update data.'
-            )
+
+            setError(message)
+            showError(message, 'Update Failed')
 
             return false
         } finally {
@@ -80,18 +102,28 @@ export default function useCrud(endpoint) {
             setSaving(true)
             setError('')
 
-            await api.delete(`${endpoint}/${id}`)
+            const response = await api.delete(
+                `${endpoint}/${id}`
+            )
 
             await fetchData()
+
+            showSuccess(
+                response.data?.message ||
+                    'Record deleted successfully.',
+                'Deleted'
+            )
 
             return true
         } catch (error) {
             console.error(error)
 
-            setError(
+            const message =
                 error.response?.data?.message ||
                 'Unable to delete data.'
-            )
+
+            setError(message)
+            showError(message, 'Delete Failed')
 
             return false
         } finally {

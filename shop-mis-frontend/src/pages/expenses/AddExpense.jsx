@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
+import useNotice from '../../hooks/useNotice'
 
 export default function AddExpense() {
     const navigate = useNavigate()
+    const { showSuccess, showError } = useNotice()
 
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
@@ -47,12 +49,18 @@ export default function AddExpense() {
         try {
             setLoading(true)
 
-            await api.post('/expenses', {
+            const response = await api.post('/expenses', {
                 category_name: formData.category_name.trim(),
                 amount: Number(formData.amount),
                 expense_date: formData.expense_date,
                 description: formData.description.trim() || null,
             })
+
+            showSuccess(
+                response.data?.message ||
+                    'Expense recorded successfully.',
+                'Expense Recorded'
+            )
 
             navigate('/expenses')
         } catch (error) {
@@ -61,21 +69,14 @@ export default function AddExpense() {
             const validationErrors =
                 error.response?.data?.errors
 
-            if (validationErrors) {
-                const firstError = Object.values(
-                    validationErrors
-                )[0]?.[0]
+            const message = validationErrors
+                ? Object.values(validationErrors)[0]?.[0] ||
+                  'Please check the entered information.'
+                : error.response?.data?.message ||
+                  'Failed to save expense.'
 
-                setError(
-                    firstError ||
-                    'Please check the entered information.'
-                )
-            } else {
-                setError(
-                    error.response?.data?.message ||
-                    'Failed to save expense.'
-                )
-            }
+            setError(message)
+            showError(message, 'Save Failed')
         } finally {
             setLoading(false)
         }
