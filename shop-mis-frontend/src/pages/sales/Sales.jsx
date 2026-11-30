@@ -926,7 +926,7 @@ export default function Sales() {
 
                                         <Plus size={16} />
 
-                                        Add Design
+                                        Add Designs Type
 
                                     </button>
 
@@ -937,7 +937,7 @@ export default function Sales() {
 
                                     <div className="border border-dashed rounded-lg p-8 text-center text-slate-400">
 
-                                        Add a design to this sale.
+                                        Add a Designs Type to this sale.
 
                                     </div>
 
@@ -959,7 +959,7 @@ export default function Sales() {
 
                                                 <h5 className="font-medium">
 
-                                                    Design #
+                                                    Designs Type #
                                                     {itemIndex + 1}
 
                                                 </h5>
@@ -991,7 +991,7 @@ export default function Sales() {
 
                                                     <label className="block text-sm font-medium mb-1">
 
-                                                        Design
+                                                        Designs Type
 
                                                     </label>
 
@@ -1012,7 +1012,7 @@ export default function Sales() {
 
                                                         <option value="">
 
-                                                            Select Design
+                                                            Select Designs Type
 
                                                         </option>
 
@@ -1539,7 +1539,7 @@ export default function Sales() {
                                             <tr>
 
                                                 <th className="text-left px-4 py-3">
-                                                    Design
+                                                    Designs Type
                                                 </th>
 
                                                 <th className="text-left px-4 py-3">

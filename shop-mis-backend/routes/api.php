@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\ColorController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DesignController;
+use App\Http\Controllers\Api\DesignItemController;
 use App\Http\Controllers\Api\ExpenseCategoryController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\FactoryController;
@@ -44,6 +45,17 @@ Route::apiResource(
 Route::apiResource(
     'designs',
     DesignController::class
+);
+
+/*
+|--------------------------------------------------------------------------
+| Design Item Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::apiResource(
+    'design-items',
+    DesignItemController::class
 );
 
 /*

@@ -12,6 +12,11 @@ class Design extends Model
         'notes',
     ];
 
+    public function designItems(): HasMany
+    {
+        return $this->hasMany(DesignItem::class, 'design_type_id');
+    }
+
     public function stockEntryItems(): HasMany
     {
         return $this->hasMany(StockEntryItem::class);

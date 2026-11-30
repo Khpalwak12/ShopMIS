@@ -6,10 +6,10 @@ import {
 
 import MainLayout from './layouts/MainLayout'
 import Dashboard from './pages/dashboard/Dashboard'
-import Placeholder from './pages/Placeholder'
 import Factories from './pages/factories/Factories'
 import Colors from './pages/colors/Colors'
 import Designs from './pages/designs/Designs'
+import DesignItems from './pages/design-items/DesignItems'
 import Stock from './pages/stock/Stock'
 import Sales from './pages/sales/Sales'
 import Customers from './pages/customers/Customers'
@@ -44,6 +44,11 @@ function App() {
           <Route
             path="designs"
             element={<Designs />}
+          />
+
+          <Route
+            path="design-items"
+            element={<DesignItems />}
           />
 
           <Route

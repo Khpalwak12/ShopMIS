@@ -28,7 +28,7 @@ class DesignController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Design created successfully.',
+            'message' => 'Designs Type created successfully.',
             'data' => $design,
         ], 201);
     }
@@ -52,7 +52,7 @@ class DesignController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Design updated successfully.',
+            'message' => 'Designs Type updated successfully.',
             'data' => $design->fresh(),
         ]);
     }
@@ -63,7 +63,7 @@ class DesignController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Design deleted successfully.',
+            'message' => 'Designs Type deleted successfully.',
         ]);
     }
 }

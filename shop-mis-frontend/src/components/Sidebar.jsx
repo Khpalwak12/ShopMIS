@@ -4,6 +4,7 @@ import {
     Factory,
     Palette,
     Shirt,
+    Layers,
     Package,
     ShoppingCart,
     Users,
@@ -25,9 +26,14 @@ const menuItems = [
         icon: Factory,
     },
     {
-        name: 'Designs',
+        name: 'Designs Type',
         path: '/designs',
         icon: Shirt,
+    },
+    {
+        name: 'Designs',
+        path: '/design-items',
+        icon: Layers,
     },
     {
         name: 'Colors',

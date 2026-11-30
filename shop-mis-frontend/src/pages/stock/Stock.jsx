@@ -618,7 +618,7 @@ export default function Stock() {
                                         className="inline-flex items-center gap-2 px-3 py-2 bg-slate-100 rounded-lg hover:bg-slate-200 text-sm"
                                     >
                                         <Plus size={16} />
-                                        Add Design
+                                        Add Designs Type
                                     </button>
 
                                 </div>
@@ -626,7 +626,7 @@ export default function Stock() {
                                 {form.items.length === 0 && (
 
                                     <div className="border border-dashed rounded-lg p-8 text-center text-slate-400">
-                                        Add at least one design.
+                                        Add at least one Designs Type.
                                     </div>
 
                                 )}
@@ -642,7 +642,7 @@ export default function Stock() {
                                             <div className="flex items-center justify-between">
 
                                                 <h5 className="font-medium text-slate-700">
-                                                    Design #{itemIndex + 1}
+                                                    Designs Type #{itemIndex + 1}
                                                 </h5>
 
                                                 <button
@@ -664,7 +664,7 @@ export default function Stock() {
                                                 <div>
 
                                                     <label className="block text-sm font-medium text-slate-700 mb-1">
-                                                        Design
+                                                        Designs Type
                                                     </label>
 
                                                     <select
@@ -681,7 +681,7 @@ export default function Stock() {
                                                     >
 
                                                         <option value="">
-                                                            Select Design
+                                                            Select Designs Type
                                                         </option>
 
                                                         {designs.map(
@@ -1019,7 +1019,7 @@ export default function Stock() {
                                         <tr>
 
                                             <th className="text-left px-4 py-3 text-sm">
-                                                Design
+                                                Designs Type
                                             </th>
 
                                             <th className="text-left px-4 py-3 text-sm">

@@ -18,7 +18,7 @@ class DesignCrudTest extends TestCase
 
         $response->assertCreated()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('message', 'Design created successfully.')
+            ->assertJsonPath('message', 'Designs Type created successfully.')
             ->assertJsonPath('data.name', 'Summer Dress')
             ->assertJsonPath('data.notes', 'Light fabric')
             ->assertJsonMissingPath('data.factory_id')
@@ -44,7 +44,7 @@ class DesignCrudTest extends TestCase
 
         $response->assertOk()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('message', 'Design updated successfully.')
+            ->assertJsonPath('message', 'Designs Type updated successfully.')
             ->assertJsonPath('data.name', 'Winter Dress')
             ->assertJsonMissingPath('data.factory_id')
             ->assertJsonMissingPath('data.code')

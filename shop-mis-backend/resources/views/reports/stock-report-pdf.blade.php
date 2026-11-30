@@ -133,7 +133,7 @@
         <thead>
             <tr>
                 <th style="width: 5%;">#</th>
-                <th>Design</th>
+                <th>Designs Type</th>
                 <th class="right" style="width: 17%;">Total</th>
                 <th class="right" style="width: 12%;">Sold</th>
                 <th class="right" style="width: 12%;">Remaining</th>

@@ -108,7 +108,7 @@ export default function StockReportDetail() {
                     </Link>
 
                     <h1 className="mt-2 text-2xl font-bold text-gray-800">
-                        {design?.name || 'Design Stock Report'}
+                        {design?.name || 'Designs Type Stock Report'}
                     </h1>
 
                 </div>
