@@ -24,7 +24,7 @@ export function NoticeProvider({ children }) {
 
         const timer = window.setTimeout(() => {
             setNotice(null)
-        }, 3000)
+        }, 1000)
 
         return () => window.clearTimeout(timer)
     }, [notice])
@@ -53,11 +53,10 @@ export function NoticeProvider({ children }) {
                         </button>
 
                         <div
-                            className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${
-                                notice.type === 'success'
+                            className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${notice.type === 'success'
                                     ? 'bg-green-100 text-green-600'
                                     : 'bg-red-100 text-red-600'
-                            }`}
+                                }`}
                         >
                             {notice.type === 'success' ? (
                                 <CheckCircle2 size={26} />

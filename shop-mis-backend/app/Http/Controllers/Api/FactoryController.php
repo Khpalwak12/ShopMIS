@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Factory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class FactoryController extends Controller
 {
@@ -21,12 +22,7 @@ class FactoryController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:50',
-            'address' => 'nullable|string|max:255',
-            'notes' => 'nullable|string',
-        ]);
+        $validated = $this->validatedFactoryData($request);
 
         $factory = Factory::create($validated);
 
@@ -47,12 +43,7 @@ class FactoryController extends Controller
 
     public function update(Request $request, Factory $factory): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:50',
-            'address' => 'nullable|string|max:255',
-            'notes' => 'nullable|string',
-        ]);
+        $validated = $this->validatedFactoryData($request, $factory);
 
         $factory->update($validated);
 
@@ -80,6 +71,24 @@ class FactoryController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Factory deleted successfully.',
+        ]);
+    }
+
+    private function validatedFactoryData(Request $request, ?Factory $factory = null): array
+    {
+        $uniqueName = Rule::unique('factories', 'name');
+
+        if ($factory !== null) {
+            $uniqueName->ignore($factory->id);
+        }
+
+        return $request->validate([
+            'name' => ['required', 'string', 'max:255', $uniqueName],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'notes' => ['nullable', 'string'],
+        ], [
+            'name.unique' => 'په یو نوم دوه Factories نشی زخیره کولای.',
         ]);
     }
 }
