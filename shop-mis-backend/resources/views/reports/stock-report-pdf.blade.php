@@ -134,9 +134,7 @@
             <tr>
                 <th style="width: 5%;">#</th>
                 <th>Design</th>
-                <th style="width: 14%;">Code</th>
-                <th style="width: 18%;">Factory</th>
-                <th class="right" style="width: 12%;">Total</th>
+                <th class="right" style="width: 17%;">Total</th>
                 <th class="right" style="width: 12%;">Sold</th>
                 <th class="right" style="width: 12%;">Remaining</th>
             </tr>
@@ -147,15 +145,13 @@
                 <tr>
                     <td class="center">{{ $loop->iteration }}</td>
                     <td>{{ $report['name'] }}</td>
-                    <td>{{ $report['code'] ?: '-' }}</td>
-                    <td>{{ $report['factory']?->name ?: '-' }}</td>
                     <td class="right">{{ number_format($report['total_stock']) }}</td>
                     <td class="right">{{ number_format($report['sold_quantity']) }}</td>
                     <td class="right">{{ number_format($report['remaining_stock']) }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td class="empty" colspan="7">No stock data found.</td>
+                    <td class="empty" colspan="5">No stock data found.</td>
                 </tr>
             @endforelse
         </tbody>

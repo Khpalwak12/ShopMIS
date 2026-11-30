@@ -14,11 +14,6 @@ class Factory extends Model
         'notes',
     ];
 
-    public function designs(): HasMany
-    {
-        return $this->hasMany(Design::class);
-    }
-
     public function stockEntries(): HasMany
     {
         return $this->hasMany(StockEntry::class);

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\StockEntry;
-use App\Models\Design;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -15,7 +14,7 @@ class StockEntryController extends Controller
         $entries = StockEntry::with([
             'factory',
             'items.design',
-            'items.colors.color'
+            'items.colors.color',
         ])
             ->latest('entry_date')
             ->latest('id')
@@ -48,17 +47,7 @@ class StockEntryController extends Controller
 
         $stockEntry = DB::transaction(function () use ($validated) {
 
-            /*
-             * Check that the selected designs belong
-             * to the selected factory.
-             */
             foreach ($validated['items'] as $item) {
-                $design = Design::findOrFail($item['design_id']);
-
-                if ((int) $design->factory_id !== (int) $validated['factory_id']) {
-                    abort(422, 'Selected design does not belong to the selected factory.');
-                }
-
                 /*
                  * Check color quantity total.
                  */
@@ -81,7 +70,7 @@ class StockEntryController extends Controller
                 if ($colorIds->count() !== $colorIds->unique()->count()) {
                     abort(
                         422,
-                        "The same color cannot be added more than once for one design."
+                        'The same color cannot be added more than once for one design.'
                     );
                 }
             }
@@ -130,7 +119,7 @@ class StockEntryController extends Controller
             'data' => $stockEntry->load([
                 'factory',
                 'items.design',
-                'items.colors.color'
+                'items.colors.color',
             ]),
         ], 201);
     }
@@ -140,7 +129,7 @@ class StockEntryController extends Controller
         $stockEntry->load([
             'factory',
             'items.design',
-            'items.colors.color'
+            'items.colors.color',
         ]);
 
         return response()->json([

@@ -111,11 +111,6 @@ export default function StockReportDetail() {
                         {design?.name || 'Design Stock Report'}
                     </h1>
 
-                    <p className="mt-1 text-sm text-gray-500">
-                        Code: {design?.code || '-'}
-                        {' • '}
-                        Factory: {design?.factory?.name || '-'}
-                    </p>
                 </div>
 
             </div>

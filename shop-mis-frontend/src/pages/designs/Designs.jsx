@@ -12,9 +12,8 @@ import useNotice from '../../hooks/useNotice'
 
 export default function Designs() {
     const { showSuccess, showError } = useNotice()
+
     const [designs, setDesigns] = useState([])
-    const [factories, setFactories] = useState([])
-    const [colors, setColors] = useState([])
 
     const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState('')
@@ -23,31 +22,17 @@ export default function Designs() {
     const [editingDesign, setEditingDesign] = useState(null)
 
     const [form, setForm] = useState({
-        factory_id: '',
         name: '',
-        code: '',
         notes: '',
-        color_ids: [],
     })
 
     const fetchData = async () => {
         try {
             setLoading(true)
 
-            const [
-                designsResponse,
-                factoriesResponse,
-                colorsResponse,
-            ] = await Promise.all([
-                api.get('/designs'),
-                api.get('/factories'),
-                api.get('/colors'),
-            ])
+            const response = await api.get('/designs')
 
-            setDesigns(designsResponse.data.data)
-            setFactories(factoriesResponse.data.data)
-            setColors(colorsResponse.data.data)
-
+            setDesigns(response.data.data)
         } catch (error) {
             console.error(error)
         } finally {
@@ -63,11 +48,8 @@ export default function Designs() {
         setEditingDesign(null)
 
         setForm({
-            factory_id: '',
             name: '',
-            code: '',
             notes: '',
-            color_ids: [],
         })
 
         setShowModal(true)
@@ -77,13 +59,8 @@ export default function Designs() {
         setEditingDesign(design)
 
         setForm({
-            factory_id: design.factory_id || '',
             name: design.name || '',
-            code: design.code || '',
             notes: design.notes || '',
-            color_ids: design.colors
-                ? design.colors.map((color) => color.id)
-                : [],
         })
 
         setShowModal(true)
@@ -98,25 +75,6 @@ export default function Designs() {
         setForm({
             ...form,
             [e.target.name]: e.target.value,
-        })
-    }
-
-    const handleColorChange = (colorId) => {
-        setForm((previous) => {
-
-            const exists = previous.color_ids.includes(colorId)
-
-            return {
-                ...previous,
-                color_ids: exists
-                    ? previous.color_ids.filter(
-                        (id) => id !== colorId
-                    )
-                    : [
-                        ...previous.color_ids,
-                        colorId,
-                    ],
-            }
         })
     }
 
@@ -152,7 +110,6 @@ export default function Designs() {
     }
 
     const handleDelete = async (id) => {
-
         const confirmed = window.confirm(
             'Are you sure you want to delete this design?'
         )
@@ -182,26 +139,11 @@ export default function Designs() {
         }
     }
 
-    const getFactoryName = (factoryId) => {
-        const factory = factories.find(
-            (item) => item.id === factoryId
-        )
-
-        return factory?.name || '-'
-    }
-
-    const filteredDesigns = designs.filter((design) => {
-
-        const searchValue = search.toLowerCase()
-
-        return (
-            design.name?.toLowerCase().includes(searchValue) ||
-            design.code?.toLowerCase().includes(searchValue) ||
-            design.factory?.name
-                ?.toLowerCase()
-                .includes(searchValue)
-        )
-    })
+    const filteredDesigns = designs.filter((design) =>
+        design.name
+            ?.toLowerCase()
+            .includes(search.toLowerCase())
+    )
 
     return (
         <div className="space-y-6">
@@ -216,7 +158,7 @@ export default function Designs() {
                     </h2>
 
                     <p className="text-sm text-slate-500 mt-1">
-                        Manage clothing designs and their colors
+                        Manage clothing designs
                     </p>
                 </div>
 
@@ -288,15 +230,7 @@ export default function Designs() {
                                     </th>
 
                                     <th className="text-left px-6 py-4 text-sm font-semibold text-slate-600">
-                                        Code
-                                    </th>
-
-                                    <th className="text-left px-6 py-4 text-sm font-semibold text-slate-600">
-                                        Factory
-                                    </th>
-
-                                    <th className="text-left px-6 py-4 text-sm font-semibold text-slate-600">
-                                        Colors
+                                        Notes
                                     </th>
 
                                     <th className="text-right px-6 py-4 text-sm font-semibold text-slate-600">
@@ -326,43 +260,7 @@ export default function Designs() {
                                             </td>
 
                                             <td className="px-6 py-4 text-sm text-slate-600">
-                                                {design.code}
-                                            </td>
-
-                                            <td className="px-6 py-4 text-sm text-slate-600">
-                                                {design.factory?.name ||
-                                                    getFactoryName(
-                                                        design.factory_id
-                                                    )}
-                                            </td>
-
-                                            <td className="px-6 py-4">
-
-                                                <div className="flex flex-wrap gap-1">
-
-                                                    {design.colors?.length ? (
-
-                                                        design.colors.map(
-                                                            (color) => (
-                                                                <span
-                                                                    key={color.id}
-                                                                    className="px-2 py-1 bg-slate-100 rounded-md text-xs text-slate-600"
-                                                                >
-                                                                    {color.name}
-                                                                </span>
-                                                            )
-                                                        )
-
-                                                    ) : (
-
-                                                        <span className="text-sm text-slate-400">
-                                                            No colors
-                                                        </span>
-
-                                                    )}
-
-                                                </div>
-
+                                                {design.notes || '-'}
                                             </td>
 
                                             <td className="px-6 py-4">
@@ -421,7 +319,7 @@ export default function Designs() {
                         onClick={closeModal}
                     />
 
-                    <div className="relative bg-white w-full max-w-2xl rounded-xl shadow-xl max-h-[90vh] overflow-y-auto">
+                    <div className="relative bg-white w-full max-w-lg rounded-xl shadow-xl max-h-[90vh] overflow-y-auto">
 
                         <div className="flex items-center justify-between px-6 py-4 border-b">
 
@@ -445,39 +343,6 @@ export default function Designs() {
                             className="p-6 space-y-5"
                         >
 
-                            {/* Factory */}
-
-                            <div>
-
-                                <label className="block text-sm font-medium text-slate-700 mb-1">
-                                    Factory
-                                </label>
-
-                                <select
-                                    name="factory_id"
-                                    value={form.factory_id}
-                                    onChange={handleChange}
-                                    required
-                                    className="w-full border rounded-lg px-3 py-2.5 bg-white outline-none focus:ring-2 focus:ring-slate-300"
-                                >
-
-                                    <option value="">
-                                        Select Factory
-                                    </option>
-
-                                    {factories.map((factory) => (
-                                        <option
-                                            key={factory.id}
-                                            value={factory.id}
-                                        >
-                                            {factory.name}
-                                        </option>
-                                    ))}
-
-                                </select>
-
-                            </div>
-
                             {/* Design Name */}
 
                             <div>
@@ -495,82 +360,6 @@ export default function Designs() {
                                     placeholder="e.g. Summer Dress"
                                     className="w-full border rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-slate-300"
                                 />
-
-                            </div>
-
-                            {/* Code */}
-
-                            <div>
-
-                                <label className="block text-sm font-medium text-slate-700 mb-1">
-                                    Design Code
-                                </label>
-
-                                <input
-                                    type="text"
-                                    name="code"
-                                    value={form.code}
-                                    onChange={handleChange}
-                                    required
-                                    placeholder="e.g. D-125"
-                                    className="w-full border rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-slate-300"
-                                />
-
-                            </div>
-
-                            {/* Colors */}
-
-                            <div>
-
-                                <label className="block text-sm font-medium text-slate-700 mb-2">
-                                    Available Colors
-                                </label>
-
-                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 border rounded-lg p-3 max-h-48 overflow-y-auto">
-
-                                    {colors.length === 0 ? (
-
-                                        <p className="col-span-full text-sm text-slate-400 p-2">
-                                            No colors available.
-                                        </p>
-
-                                    ) : (
-
-                                        colors.map((color) => (
-
-                                            <label
-                                                key={color.id}
-                                                className="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 cursor-pointer"
-                                            >
-
-                                                <input
-                                                    type="checkbox"
-                                                    checked={form.color_ids.includes(
-                                                        color.id
-                                                    )}
-                                                    onChange={() =>
-                                                        handleColorChange(
-                                                            color.id
-                                                        )
-                                                    }
-                                                    className="w-4 h-4"
-                                                />
-
-                                                <span className="text-sm text-slate-700">
-                                                    {color.name}
-                                                </span>
-
-                                            </label>
-
-                                        ))
-
-                                    )}
-
-                                </div>
-
-                                <p className="text-xs text-slate-400 mt-1">
-                                    Select all colors available for this design.
-                                </p>
 
                             </div>
 

@@ -1032,12 +1032,6 @@ export default function Sales() {
                                                                     {
                                                                         design.name
                                                                     }
-                                                                    {' '}
-                                                                    (
-                                                                    {
-                                                                        design.code
-                                                                    }
-                                                                    )
 
                                                                 </option>
 

@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Sale;
-use App\Models\Payment;
-use App\Models\Expense;
-use App\Models\StockEntryItem;
 use App\Models\Customer;
+use App\Models\Expense;
+use App\Models\Payment;
+use App\Models\Sale;
+use App\Models\StockEntryItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -29,8 +29,8 @@ class DashboardController extends Controller
          * Sales
          */
         $sales = Sale::whereBetween('sale_date', [
-            $from . ' 00:00:00',
-            $to . ' 23:59:59',
+            $from.' 00:00:00',
+            $to.' 23:59:59',
         ]);
 
         $totalSales = $sales->sum('total_amount');
@@ -104,15 +104,13 @@ class DashboardController extends Controller
             ->select(
                 'designs.id',
                 'designs.name',
-                'designs.code',
                 DB::raw(
                     'SUM(stock_entry_items.remaining_quantity) as remaining_quantity'
                 )
             )
             ->groupBy(
                 'designs.id',
-                'designs.name',
-                'designs.code'
+                'designs.name'
             )
             ->having(
                 'remaining_quantity',
@@ -124,7 +122,6 @@ class DashboardController extends Controller
             )
             ->limit(10)
             ->get();
-
 
         /*
          * Calculate COGS from allocations.
@@ -145,8 +142,8 @@ class DashboardController extends Controller
                 'sales.id'
             )
             ->whereBetween('sales.sale_date', [
-                $from . ' 00:00:00',
-                $to . ' 23:59:59',
+                $from.' 00:00:00',
+                $to.' 23:59:59',
             ])
             ->sum(
                 'sale_item_allocations.cost_amount'
@@ -178,30 +175,22 @@ class DashboardController extends Controller
 
                     'total_customers' => $totalCustomers,
 
-                    'customers_with_due' =>
-                        $customersWithDue,
+                    'customers_with_due' => $customersWithDue,
 
-                    'cost_of_goods_sold' =>
-                        $costOfGoodsSold,
+                    'cost_of_goods_sold' => $costOfGoodsSold,
 
-                    'gross_profit' =>
-                        $grossProfit,
+                    'gross_profit' => $grossProfit,
 
-                    'net_profit' =>
-                        $netProfit,
+                    'net_profit' => $netProfit,
                 ],
 
-                'recent_sales' =>
-                    $recentSales,
+                'recent_sales' => $recentSales,
 
-                'recent_payments' =>
-                    $recentPayments,
+                'recent_payments' => $recentPayments,
 
-                'recent_expenses' =>
-                    $recentExpenses,
+                'recent_expenses' => $recentExpenses,
 
-                'low_stock' =>
-                    $lowStock,
+                'low_stock' => $lowStock,
             ],
         ]);
     }

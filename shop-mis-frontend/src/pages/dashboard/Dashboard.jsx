@@ -496,10 +496,6 @@ export default function Dashboard() {
                                         Design
                                     </th>
 
-                                    <th className="px-5 py-3 text-left font-medium text-slate-500">
-                                        Code
-                                    </th>
-
                                     <th className="px-5 py-3 text-right font-medium text-slate-500">
                                         Remaining
                                     </th>
@@ -514,10 +510,6 @@ export default function Dashboard() {
 
                                         <td className="px-5 py-3 font-medium text-slate-700">
                                             {item.name}
-                                        </td>
-
-                                        <td className="px-5 py-3 text-slate-600">
-                                            {item.code || '-'}
                                         </td>
 
                                         <td className="px-5 py-3 text-right font-medium text-slate-700">

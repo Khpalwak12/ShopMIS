@@ -201,19 +201,6 @@ export default function Stock() {
         )
     }
 
-    const getDesign = (designId) => {
-        return designs.find(
-            (design) =>
-                design.id === Number(designId)
-        )
-    }
-
-    const getDesignColors = (designId) => {
-        const design = getDesign(designId)
-
-        return design?.colors || colors
-    }
-
     const handleSubmit = async (e) => {
         e.preventDefault()
 
@@ -697,29 +684,20 @@ export default function Stock() {
                                                             Select Design
                                                         </option>
 
-                                                        {designs
-                                                            .filter(
-                                                                (design) =>
-                                                                    !form.factory_id ||
-                                                                    design.factory_id ===
-                                                                    Number(
-                                                                        form.factory_id
-                                                                    )
+                                                        {designs.map(
+                                                            (design) => (
+                                                                <option
+                                                                    key={
+                                                                        design.id
+                                                                    }
+                                                                    value={
+                                                                        design.id
+                                                                    }
+                                                                >
+                                                                    {design.name}
+                                                                </option>
                                                             )
-                                                            .map(
-                                                                (design) => (
-                                                                    <option
-                                                                        key={
-                                                                            design.id
-                                                                        }
-                                                                        value={
-                                                                            design.id
-                                                                        }
-                                                                    >
-                                                                        {design.name} ({design.code})
-                                                                    </option>
-                                                                )
-                                                            )}
+                                                        )}
 
                                                     </select>
 
@@ -815,9 +793,7 @@ export default function Stock() {
                                                                         Select Color
                                                                     </option>
 
-                                                                    {getDesignColors(
-                                                                        item.design_id
-                                                                    ).map(
+                                                                    {colors.map(
                                                                         (
                                                                             availableColor
                                                                         ) => (

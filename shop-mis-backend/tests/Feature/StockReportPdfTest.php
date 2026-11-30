@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Design;
 use App\Models\Factory;
+use App\Models\StockEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -13,13 +14,7 @@ class StockReportPdfTest extends TestCase
 
     public function test_stock_report_can_be_exported_as_pdf(): void
     {
-        $factory = Factory::create(['name' => 'Test Factory']);
-
-        Design::create([
-            'factory_id' => $factory->id,
-            'name' => 'Test Design',
-            'code' => 'TD-001',
-        ]);
+        Design::create(['name' => 'Test Design']);
 
         $response = $this->get('/api/reports/stock/pdf');
 
@@ -28,5 +23,39 @@ class StockReportPdfTest extends TestCase
         $response->assertHeader('Content-Disposition');
 
         $this->assertStringStartsWith('%PDF', $response->getContent());
+    }
+
+    public function test_stock_report_filters_by_factory_and_omits_removed_design_fields(): void
+    {
+        $factory = Factory::create(['name' => 'Report Factory']);
+        $otherFactory = Factory::create(['name' => 'Other Factory']);
+        $design = Design::create(['name' => 'Report Design']);
+
+        $stockEntry = StockEntry::create([
+            'factory_id' => $factory->id,
+            'bill_number' => 'BILL-REPORT-1',
+            'entry_date' => '2026-01-15',
+        ]);
+
+        $stockEntry->items()->create([
+            'design_id' => $design->id,
+            'cost_price' => 100,
+            'total_quantity' => 20,
+            'remaining_quantity' => 8,
+        ]);
+
+        $this->getJson("/api/reports/stock?factory_id={$factory->id}")
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $design->id)
+            ->assertJsonPath('data.0.name', 'Report Design')
+            ->assertJsonPath('data.0.total_stock', 20)
+            ->assertJsonPath('data.0.sold_quantity', 12)
+            ->assertJsonPath('data.0.remaining_stock', 8)
+            ->assertJsonMissingPath('data.0.code')
+            ->assertJsonMissingPath('data.0.factory');
+
+        $this->getJson("/api/reports/stock?factory_id={$otherFactory->id}")
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
     }
 }

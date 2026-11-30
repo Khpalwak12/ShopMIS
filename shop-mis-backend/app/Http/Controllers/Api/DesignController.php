@@ -4,96 +4,60 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Design;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class DesignController extends Controller
 {
-    public function index()
+    public function index(): JsonResponse
     {
-        $designs = Design::with(['factory', 'colors'])
-            ->latest()
-            ->get();
-
         return response()->json([
             'success' => true,
-            'data' => $designs,
+            'data' => Design::latest()->get(),
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'factory_id' => 'required|exists:factories,id',
-            'name' => 'required|string|max:255',
-            'code' => 'required|string|max:255|unique:designs,code',
-            'notes' => 'nullable|string',
-            'color_ids' => 'required|array|min:1',
-            'color_ids.*' => 'integer|exists:colors,id',
+            'name' => ['required', 'string', 'max:255'],
+            'notes' => ['nullable', 'string'],
         ]);
 
-        $design = DB::transaction(function () use ($validated) {
-
-            $design = Design::create([
-                'factory_id' => $validated['factory_id'],
-                'name' => $validated['name'],
-                'code' => $validated['code'],
-                'notes' => $validated['notes'] ?? null,
-            ]);
-
-            $design->colors()->sync($validated['color_ids']);
-
-            return $design;
-        });
+        $design = Design::create($validated);
 
         return response()->json([
             'success' => true,
             'message' => 'Design created successfully.',
-            'data' => $design->load(['factory', 'colors']),
+            'data' => $design,
         ], 201);
     }
 
-    public function show(Design $design)
+    public function show(Design $design): JsonResponse
     {
-        $design->load(['factory', 'colors']);
-
         return response()->json([
             'success' => true,
             'data' => $design,
         ]);
     }
 
-    public function update(Request $request, Design $design)
+    public function update(Request $request, Design $design): JsonResponse
     {
         $validated = $request->validate([
-            'factory_id' => 'required|exists:factories,id',
-            'name' => 'required|string|max:255',
-            'code' => 'required|string|max:255|unique:designs,code,' . $design->id,
-            'notes' => 'nullable|string',
-            'color_ids' => 'required|array|min:1',
-            'color_ids.*' => 'integer|exists:colors,id',
+            'name' => ['required', 'string', 'max:255'],
+            'notes' => ['nullable', 'string'],
         ]);
 
-        DB::transaction(function () use ($validated, $design) {
-
-            $design->update([
-                'factory_id' => $validated['factory_id'],
-                'name' => $validated['name'],
-                'code' => $validated['code'],
-                'notes' => $validated['notes'] ?? null,
-            ]);
-
-            $design->colors()->sync($validated['color_ids']);
-        });
+        $design->update($validated);
 
         return response()->json([
             'success' => true,
             'message' => 'Design updated successfully.',
-            'data' => $design->fresh()->load(['factory', 'colors']),
+            'data' => $design->fresh(),
         ]);
     }
 
-    public function destroy(Design $design)
+    public function destroy(Design $design): JsonResponse
     {
         $design->delete();
 

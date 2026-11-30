@@ -233,7 +233,7 @@ export default function Reports() {
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search by design name or code..."
+                            placeholder="Search by design name..."
                             className="w-full rounded-lg border border-gray-300 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                         />
                     </div>
@@ -285,14 +285,6 @@ export default function Reports() {
                                         Design
                                     </th>
 
-                                    <th className="px-5 py-3 font-semibold text-gray-600">
-                                        Code
-                                    </th>
-
-                                    <th className="px-5 py-3 font-semibold text-gray-600">
-                                        Factory
-                                    </th>
-
                                     <th className="px-5 py-3 text-right font-semibold text-gray-600">
                                         Total
                                     </th>
@@ -329,16 +321,6 @@ export default function Reports() {
 
                                         <td className="px-5 py-3 font-medium text-gray-800">
                                             {report.name}
-                                        </td>
-
-
-                                        <td className="px-5 py-3 text-gray-600">
-                                            {report.code || '-'}
-                                        </td>
-
-
-                                        <td className="px-5 py-3 text-gray-600">
-                                            {report.factory?.name || '-'}
                                         </td>
 
 

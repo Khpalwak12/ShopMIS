@@ -62,8 +62,6 @@ class StockReportController extends Controller
      * @return Collection<int, array{
      *     id: int,
      *     name: string,
-     *     code: string|null,
-     *     factory: Factory|null,
      *     total_stock: int,
      *     remaining_stock: int,
      *     sold_quantity: int
@@ -71,19 +69,24 @@ class StockReportController extends Controller
      */
     private function buildStockReport(Request $request): Collection
     {
-        $query = Design::with('factory');
+        $query = Design::query();
 
         if ($request->filled('factory_id')) {
-            $query->where('factory_id', $request->factory_id);
+            $query->whereHas(
+                'stockEntryItems.stockEntry',
+                function ($query) use ($request) {
+                    $query->where(
+                        'factory_id',
+                        $request->factory_id
+                    );
+                }
+            );
         }
 
         if ($request->filled('search')) {
             $search = $request->string('search')->trim()->toString();
 
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('code', 'like', "%{$search}%");
-            });
+            $query->where('name', 'like', "%{$search}%");
         }
 
         $designs = $query
@@ -99,9 +102,6 @@ class StockReportController extends Controller
             return [
                 'id' => $design->id,
                 'name' => $design->name,
-                'code' => $design->code,
-
-                'factory' => $design->factory,
 
                 'total_stock' => $totalStock,
 
@@ -118,8 +118,6 @@ class StockReportController extends Controller
     public function design(Design $design): JsonResponse
     {
         $design->load([
-            'factory',
-
             'stockEntryItems' => function ($query) {
                 $query
                     ->with([
