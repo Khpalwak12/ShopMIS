@@ -226,14 +226,14 @@ export default function Reports() {
                     {/* Search */}
                     <div>
                         <label className="mb-2 block text-sm font-medium text-gray-700">
-                            Search Designs Type
+                            Search Designs
                         </label>
 
                         <input
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search by Designs Type name..."
+                            placeholder="Search by Designs name..."
                             className="w-full rounded-lg border border-gray-300 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                         />
                     </div>
@@ -282,7 +282,7 @@ export default function Reports() {
                                     </th>
 
                                     <th className="px-5 py-3 font-semibold text-gray-600">
-                                        Designs Type
+                                        Designs
                                     </th>
 
                                     <th className="px-5 py-3 text-right font-semibold text-gray-600">

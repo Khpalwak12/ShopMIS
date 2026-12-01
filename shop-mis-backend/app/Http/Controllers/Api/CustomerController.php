@@ -28,7 +28,7 @@ class CustomerController extends Controller
             'sales' => function ($query) {
                 $query->latest('sale_date');
             },
-            'sales.items.design',
+            'sales.items.designItem',
             'sales.items.colors.color',
             'payments' => function ($query) {
                 $query->latest('payment_date');

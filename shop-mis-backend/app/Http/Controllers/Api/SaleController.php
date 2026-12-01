@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Sale;
-use App\Models\Design;
 use App\Models\StockEntryColor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,9 +15,9 @@ class SaleController extends Controller
     {
         $sales = Sale::with([
             'customer',
-            'items.design',
+            'items.designItem',
             'items.colors.color',
-            'items.allocations'
+            'items.allocations',
         ])
             ->latest('sale_date')
             ->latest('id')
@@ -40,7 +39,7 @@ class SaleController extends Controller
 
             'items' => 'required|array|min:1',
 
-            'items.*.design_id' => 'required|exists:designs,id',
+            'items.*.design_item_id' => 'required|exists:design_items,id',
             'items.*.selling_price' => 'required|numeric|min:0',
 
             'items.*.colors' => 'required|array|min:1',
@@ -92,7 +91,7 @@ class SaleController extends Controller
             /*
              * Generate invoice number.
              */
-            $invoiceNumber = 'INV-' . now()->format('YmdHis') . '-' . Str::upper(
+            $invoiceNumber = 'INV-'.now()->format('YmdHis').'-'.Str::upper(
                 Str::random(4)
             );
 
@@ -120,7 +119,7 @@ class SaleController extends Controller
                 $itemTotal = $quantity * $item['selling_price'];
 
                 $saleItem = $sale->items()->create([
-                    'design_id' => $item['design_id'],
+                    'design_item_id' => $item['design_item_id'],
                     'quantity' => $quantity,
                     'selling_price' => $item['selling_price'],
                     'total_amount' => $itemTotal,
@@ -147,70 +146,68 @@ class SaleController extends Controller
                      */
                     $remainingToSell = $requiredQuantity;
 
-$stockColors = StockEntryColor::where(
-        'stock_entry_colors.color_id',
-        $colorId
-    )
-    ->where(
-        'stock_entry_colors.remaining_quantity',
-        '>',
-        0
-    )
-    ->whereHas('stockEntryItem', function ($query) use ($item) {
-        $query->where(
-            'stock_entry_items.design_id',
-            $item['design_id']
-        );
-    })
-    ->with([
-        'stockEntryItem.stockEntry'
-    ])
-    ->join(
-        'stock_entry_items',
-        'stock_entry_colors.stock_entry_item_id',
-        '=',
-        'stock_entry_items.id'
-    )
-    ->join(
-        'stock_entries',
-        'stock_entry_items.stock_entry_id',
-        '=',
-        'stock_entries.id'
-    )
-    ->orderBy('stock_entries.entry_date')
-    ->orderBy('stock_entries.id')
-    ->select('stock_entry_colors.*')
-    ->lockForUpdate()
-    ->get();
+                    $stockColors = StockEntryColor::where(
+                        'stock_entry_colors.color_id',
+                        $colorId
+                    )
+                        ->where(
+                            'stock_entry_colors.remaining_quantity',
+                            '>',
+                            0
+                        )
+                        ->whereHas('stockEntryItem', function ($query) use ($item) {
+                            $query->where(
+                                'stock_entry_items.design_item_id',
+                                $item['design_item_id']
+                            );
+                        })
+                        ->with([
+                            'stockEntryItem.stockEntry',
+                        ])
+                        ->join(
+                            'stock_entry_items',
+                            'stock_entry_colors.stock_entry_item_id',
+                            '=',
+                            'stock_entry_items.id'
+                        )
+                        ->join(
+                            'stock_entries',
+                            'stock_entry_items.stock_entry_id',
+                            '=',
+                            'stock_entries.id'
+                        )
+                        ->orderBy('stock_entries.entry_date')
+                        ->orderBy('stock_entries.id')
+                        ->select('stock_entry_colors.*')
+                        ->lockForUpdate()
+                        ->get();
 
-foreach ($stockColors as $stockColor) {
+                    foreach ($stockColors as $stockColor) {
 
-    if ($remainingToSell <= 0) {
-        break;
-    }
+                        if ($remainingToSell <= 0) {
+                            break;
+                        }
 
-    $available = $stockColor->remaining_quantity;
+                        $available = $stockColor->remaining_quantity;
 
-    $allocateQuantity = min(
-        $remainingToSell,
-        $available
-    );
+                        $allocateQuantity = min(
+                            $remainingToSell,
+                            $available
+                        );
 
-    $costPrice = $stockColor
-        ->stockEntryItem
-        ->cost_price;
+                        $costPrice = $stockColor
+                            ->stockEntryItem
+                            ->cost_price;
 
-    $costAmount = $allocateQuantity * $costPrice;
+                        $costAmount = $allocateQuantity * $costPrice;
 
                         /*
                          * Save FIFO allocation.
                          */
                         $saleItem->allocations()->create([
-                            'stock_entry_item_id' =>
-                                $stockColor->stock_entry_item_id,
+                            'stock_entry_item_id' => $stockColor->stock_entry_item_id,
 
-                            'stock_entry_color_id' =>
-                                $stockColor->id,
+                            'stock_entry_color_id' => $stockColor->id,
 
                             'quantity' => $allocateQuantity,
 
@@ -244,7 +241,7 @@ foreach ($stockColors as $stockColor) {
                     if ($remainingToSell > 0) {
                         abort(
                             422,
-                            "Insufficient stock for design ID {$item['design_id']} and color ID {$colorId}."
+                            "Insufficient stock for design ID {$item['design_item_id']} and color ID {$colorId}."
                         );
                     }
                 }
@@ -258,9 +255,9 @@ foreach ($stockColors as $stockColor) {
             'message' => 'Sale created successfully.',
             'data' => $sale->load([
                 'customer',
-                'items.design',
+                'items.designItem',
                 'items.colors.color',
-                'items.allocations'
+                'items.allocations',
             ]),
         ], 201);
     }
@@ -271,9 +268,9 @@ foreach ($stockColors as $stockColor) {
             'success' => true,
             'data' => $sale->load([
                 'customer',
-                'items.design',
+                'items.designItem',
                 'items.colors.color',
-                'items.allocations'
+                'items.allocations',
             ]),
         ]);
     }

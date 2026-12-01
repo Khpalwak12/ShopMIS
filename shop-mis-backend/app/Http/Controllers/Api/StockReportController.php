@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Design;
+use App\Models\DesignItem;
 use App\Models\Factory;
 use App\Models\StockEntryColor;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -69,7 +69,7 @@ class StockReportController extends Controller
      */
     private function buildStockReport(Request $request): Collection
     {
-        $query = Design::query();
+        $query = DesignItem::query();
 
         if ($request->filled('factory_id')) {
             $query->whereHas(
@@ -89,19 +89,19 @@ class StockReportController extends Controller
             $query->where('name', 'like', "%{$search}%");
         }
 
-        $designs = $query
+        $designItems = $query
             ->withSum('stockEntryItems as total_stock', 'total_quantity')
             ->withSum('stockEntryItems as remaining_stock', 'remaining_quantity')
             ->get();
 
-        return $designs->map(function (Design $design): array {
+        return $designItems->map(function (DesignItem $designItem): array {
 
-            $totalStock = (int) ($design->total_stock ?? 0);
-            $remainingStock = (int) ($design->remaining_stock ?? 0);
+            $totalStock = (int) ($designItem->total_stock ?? 0);
+            $remainingStock = (int) ($designItem->remaining_stock ?? 0);
 
             return [
-                'id' => $design->id,
-                'name' => $design->name,
+                'id' => $designItem->id,
+                'name' => $designItem->name,
 
                 'total_stock' => $totalStock,
 
@@ -115,7 +115,7 @@ class StockReportController extends Controller
     /**
      * Detailed stock of one design.
      */
-    public function design(Design $design): JsonResponse
+    public function design(DesignItem $design): JsonResponse
     {
         $design->load([
             'stockEntryItems' => function ($query) {
@@ -144,7 +144,7 @@ class StockReportController extends Controller
         $colors = StockEntryColor::whereHas(
             'stockEntryItem',
             function ($query) use ($design) {
-                $query->where('design_id', $design->id);
+                $query->where('design_item_id', $design->id);
             }
         )
             ->join(

@@ -43,6 +43,9 @@ export default function Sales() {
     // Load Data
     // ------------------------------------------------
 
+    const formatDate = (date) =>
+        date ? String(date).slice(0, 10) : '-'
+
     const fetchData = async () => {
 
         try {
@@ -60,7 +63,7 @@ export default function Sales() {
 
                 api.get('/customers'),
 
-                api.get('/designs'),
+                api.get('/design-items'),
 
                 api.get('/colors'),
 
@@ -151,7 +154,7 @@ export default function Sales() {
 
                 {
 
-                    design_id: '',
+                    design_item_id: '',
 
                     selling_price: '',
 
@@ -227,13 +230,25 @@ export default function Sales() {
                 ...previous.items
             ]
 
-            items[itemIndex].colors.push({
+            items[itemIndex] = {
 
-                color_id: '',
+                ...items[itemIndex],
 
-                quantity: '',
+                colors: [
 
-            })
+                    ...(items[itemIndex].colors || []),
+
+                    {
+
+                        color_id: '',
+
+                        quantity: '',
+
+                    },
+
+                ],
+
+            }
 
             return {
 
@@ -259,11 +274,17 @@ export default function Sales() {
                 ...previous.items
             ]
 
-            items[itemIndex].colors =
-                items[itemIndex].colors.filter(
-                    (_, index) =>
-                        index !== colorIndex
-                )
+            items[itemIndex] = {
+
+                ...items[itemIndex],
+
+                colors:
+                    items[itemIndex].colors.filter(
+                        (_, index) =>
+                            index !== colorIndex
+                    ),
+
+            }
 
             return {
 
@@ -446,9 +467,9 @@ export default function Sales() {
                 items:
                     form.items.map(item => ({
 
-                        design_id:
+                        design_item_id:
                             Number(
-                                item.design_id
+                                item.design_item_id
                             ),
 
                         quantity:
@@ -697,7 +718,7 @@ export default function Sales() {
                                             </td>
 
                                             <td className="px-6 py-4">
-                                                {sale.sale_date}
+                                                {formatDate(sale.sale_date)}
                                             </td>
 
                                             <td className="px-6 py-4 text-right">
@@ -926,7 +947,7 @@ export default function Sales() {
 
                                         <Plus size={16} />
 
-                                        Add Designs Type
+                                        Add Designs
 
                                     </button>
 
@@ -937,7 +958,7 @@ export default function Sales() {
 
                                     <div className="border border-dashed rounded-lg p-8 text-center text-slate-400">
 
-                                        Add a Designs Type to this sale.
+                                        Add a Designs to this sale.
 
                                     </div>
 
@@ -959,7 +980,7 @@ export default function Sales() {
 
                                                 <h5 className="font-medium">
 
-                                                    Designs Type #
+                                                    Designs #
                                                     {itemIndex + 1}
 
                                                 </h5>
@@ -991,18 +1012,18 @@ export default function Sales() {
 
                                                     <label className="block text-sm font-medium mb-1">
 
-                                                        Designs Type
+                                                        Designs
 
                                                     </label>
 
                                                     <select
                                                         value={
-                                                            item.design_id
+                                                            item.design_item_id
                                                         }
                                                         onChange={e =>
                                                             updateItem(
                                                                 itemIndex,
-                                                                'design_id',
+                                                                'design_item_id',
                                                                 e.target.value
                                                             )
                                                         }
@@ -1012,7 +1033,7 @@ export default function Sales() {
 
                                                         <option value="">
 
-                                                            Select Designs Type
+                                                            Select Designs
 
                                                         </option>
 
@@ -1146,26 +1167,42 @@ export default function Sales() {
                                                                     </option>
 
 
-                                                                    {colors.map(
-                                                                        colorOption => (
-
-                                                                            <option
-                                                                                key={
-                                                                                    colorOption.id
-                                                                                }
-                                                                                value={
-                                                                                    colorOption.id
-                                                                                }
-                                                                            >
-
-                                                                                {
-                                                                                    colorOption.name
-                                                                                }
-
-                                                                            </option>
-
+                                                                    {colors
+                                                                        .filter(
+                                                                            colorOption =>
+                                                                                item.colors.every(
+                                                                                    (
+                                                                                        selectedColor,
+                                                                                        selectedIndex
+                                                                                    ) =>
+                                                                                        selectedIndex ===
+                                                                                            colorIndex ||
+                                                                                        Number(
+                                                                                            selectedColor.color_id
+                                                                                        ) !==
+                                                                                            colorOption.id
+                                                                                )
                                                                         )
-                                                                    )}
+                                                                        .map(
+                                                                            colorOption => (
+
+                                                                                <option
+                                                                                    key={
+                                                                                        colorOption.id
+                                                                                    }
+                                                                                    value={
+                                                                                        colorOption.id
+                                                                                    }
+                                                                                >
+
+                                                                                    {
+                                                                                        colorOption.name
+                                                                                    }
+
+                                                                                </option>
+
+                                                                            )
+                                                                        )}
 
                                                                 </select>
 
@@ -1539,7 +1576,7 @@ export default function Sales() {
                                             <tr>
 
                                                 <th className="text-left px-4 py-3">
-                                                    Designs Type
+                                                    Designs
                                                 </th>
 
                                                 <th className="text-left px-4 py-3">
@@ -1573,7 +1610,7 @@ export default function Sales() {
 
                                                         <td className="px-4 py-3">
                                                             {
-                                                                item.design?.name ||
+                                                                item.design_item?.name ||
                                                                 '-'
                                                             }
                                                         </td>

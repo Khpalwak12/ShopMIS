@@ -10,7 +10,7 @@ class SaleItem extends Model
 {
     protected $fillable = [
         'sale_id',
-        'design_id',
+        'design_item_id',
         'quantity',
         'selling_price',
         'total_amount',
@@ -21,9 +21,9 @@ class SaleItem extends Model
         return $this->belongsTo(Sale::class);
     }
 
-    public function design(): BelongsTo
+    public function designItem(): BelongsTo
     {
-        return $this->belongsTo(Design::class);
+        return $this->belongsTo(DesignItem::class);
     }
 
     public function colors(): HasMany

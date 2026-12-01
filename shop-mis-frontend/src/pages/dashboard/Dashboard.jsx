@@ -472,7 +472,7 @@ export default function Dashboard() {
                             </h3>
 
                             <p className="mt-1 text-xs text-slate-400">
-                                Designs Type with 10 or fewer pieces remaining
+                                Designs with 10 or fewer pieces remaining
                             </p>
                         </div>
 
@@ -493,7 +493,7 @@ export default function Dashboard() {
                                 <tr>
 
                                     <th className="px-5 py-3 text-left font-medium text-slate-500">
-                                        Designs Type
+                                        Designs
                                     </th>
 
                                     <th className="px-5 py-3 text-right font-medium text-slate-500">

@@ -3,6 +3,7 @@ import {
     Plus,
     Search,
     Eye,
+    Pencil,
     Trash2,
     X,
 } from 'lucide-react'
@@ -16,6 +17,7 @@ export default function Stock() {
     const [stockEntries, setStockEntries] = useState([])
     const [factories, setFactories] = useState([])
     const [designs, setDesigns] = useState([])
+    const [designItems, setDesignItems] = useState([])
     const [colors, setColors] = useState([])
 
     const [loading, setLoading] = useState(true)
@@ -25,6 +27,7 @@ export default function Stock() {
     const [showDetails, setShowDetails] = useState(false)
 
     const [selectedEntry, setSelectedEntry] = useState(null)
+    const [editingEntry, setEditingEntry] = useState(null)
 
     const [form, setForm] = useState({
         factory_id: '',
@@ -42,17 +45,20 @@ export default function Stock() {
                 stockResponse,
                 factoriesResponse,
                 designsResponse,
+                designItemsResponse,
                 colorsResponse,
             ] = await Promise.all([
                 api.get('/stock-entries'),
                 api.get('/factories'),
                 api.get('/designs'),
+                api.get('/design-items'),
                 api.get('/colors'),
             ])
 
             setStockEntries(stockResponse.data.data)
             setFactories(factoriesResponse.data.data)
             setDesigns(designsResponse.data.data)
+            setDesignItems(designItemsResponse.data.data)
             setColors(colorsResponse.data.data)
 
         } catch (error) {
@@ -67,6 +73,8 @@ export default function Stock() {
     }, [])
 
     const openCreateModal = () => {
+        setEditingEntry(null)
+
         setForm({
             factory_id: '',
             bill_number: '',
@@ -80,8 +88,34 @@ export default function Stock() {
         setShowModal(true)
     }
 
+    const openEditModal = (entry) => {
+        setEditingEntry(entry)
+
+        setForm({
+            factory_id: entry.factory_id || '',
+            bill_number: entry.bill_number || '',
+            entry_date: entry.entry_date
+                ? String(entry.entry_date).slice(0, 10)
+                : '',
+            notes: entry.notes || '',
+            items: (entry.items || []).map((item) => ({
+                design_id:
+                    item.design_item?.design_type_id || '',
+                design_item_id: item.design_item_id || '',
+                cost_price: item.cost_price || '',
+                colors: (item.colors || []).map((color) => ({
+                    color_id: color.color_id,
+                    quantity: color.quantity,
+                })),
+            })),
+        })
+
+        setShowModal(true)
+    }
+
     const closeModal = () => {
         setShowModal(false)
+        setEditingEntry(null)
     }
 
     const addItem = () => {
@@ -91,6 +125,7 @@ export default function Stock() {
                 ...previous.items,
                 {
                     design_id: '',
+                    design_item_id: '',
                     cost_price: '',
                     colors: [],
                 },
@@ -105,6 +140,24 @@ export default function Stock() {
                 (_, itemIndex) => itemIndex !== index
             ),
         }))
+    }
+
+    const handleDesignTypeChange = (index, value) => {
+        setForm((previous) => {
+
+            const items = [...previous.items]
+
+            items[index] = {
+                ...items[index],
+                design_id: value,
+                design_item_id: '',
+            }
+
+            return {
+                ...previous,
+                items,
+            }
+        })
     }
 
     const updateItem = (index, field, value) => {
@@ -129,10 +182,16 @@ export default function Stock() {
 
             const items = [...previous.items]
 
-            items[itemIndex].colors.push({
-                color_id: '',
-                quantity: '',
-            })
+            items[itemIndex] = {
+                ...items[itemIndex],
+                colors: [
+                    ...(items[itemIndex].colors || []),
+                    {
+                        color_id: '',
+                        quantity: '',
+                    },
+                ],
+            }
 
             return {
                 ...previous,
@@ -149,11 +208,13 @@ export default function Stock() {
 
             const items = [...previous.items]
 
-            items[itemIndex].colors =
-                items[itemIndex].colors.filter(
+            items[itemIndex] = {
+                ...items[itemIndex],
+                colors: items[itemIndex].colors.filter(
                     (_, index) =>
                         index !== colorIndex
-                )
+                ),
+            }
 
             return {
                 ...previous,
@@ -212,6 +273,10 @@ export default function Stock() {
                 items: form.items.map((item) => ({
                     ...item,
 
+                    design_id: Number(item.design_id),
+
+                    design_item_id: Number(item.design_item_id),
+
                     total_quantity: item.colors.reduce(
                         (total, color) =>
                             total + Number(color.quantity || 0),
@@ -225,18 +290,24 @@ export default function Stock() {
                 })),
             }
 
-            const response = await api.post(
-                '/stock-entries',
-                payload
-            )
+            const isEditing = Boolean(editingEntry)
+
+            const response = isEditing
+                ? await api.put(
+                      `/stock-entries/${editingEntry.id}`,
+                      payload
+                  )
+                : await api.post('/stock-entries', payload)
 
             closeModal()
             fetchData()
 
             showSuccess(
                 response.data?.message ||
-                    'Stock entry created successfully.',
-                'Stock Created'
+                    (isEditing
+                        ? 'Stock entry updated successfully.'
+                        : 'Stock entry created successfully.'),
+                isEditing ? 'Stock Updated' : 'Stock Created'
             )
         } catch (error) {
             console.error(error)
@@ -285,6 +356,60 @@ export default function Stock() {
     const openDetails = (entry) => {
         setSelectedEntry(entry)
         setShowDetails(true)
+    }
+
+    const formatDate = (date) =>
+        date ? String(date).slice(0, 10) : '-'
+
+    const formatColorQuantities = (item) => {
+        const values = (item.colors || []).map((color) => {
+            const colorName =
+                color.color?.name ||
+                colors.find(
+                    (option) =>
+                        option.id === Number(color.color_id)
+                )?.name ||
+                '-'
+
+            return `${colorName} ${color.quantity ?? '-'}`
+        })
+
+        return values.length ? values.join(', ') : '-'
+    }
+
+    const formatLineTotal = (item) => {
+        if (
+            item.cost_price === '' ||
+            item.cost_price === null ||
+            item.total_quantity === '' ||
+            item.total_quantity === null
+        ) {
+            return '-'
+        }
+
+        const costPrice = Number(item.cost_price)
+        const quantity = Number(item.total_quantity)
+
+        if (
+            !Number.isFinite(costPrice) ||
+            !Number.isFinite(quantity)
+        ) {
+            return '-'
+        }
+
+        return (costPrice * quantity).toFixed(2)
+    }
+
+    const getEntryValues = (entry, getValue) => {
+        const values = (entry.items || []).map((item) => {
+            const value = getValue(item)
+
+            return value === '' || value === null || value === undefined
+                ? '-'
+                : String(value)
+        })
+
+        return values.length ? values.join(', ') : '-'
     }
 
     const filteredEntries = stockEntries.filter(
@@ -384,10 +509,6 @@ export default function Stock() {
                                 <tr>
 
                                     <th className="text-left px-6 py-4 text-sm font-semibold text-slate-600">
-                                        #
-                                    </th>
-
-                                    <th className="text-left px-6 py-4 text-sm font-semibold text-slate-600">
                                         Bill Number
                                     </th>
 
@@ -396,7 +517,19 @@ export default function Stock() {
                                     </th>
 
                                     <th className="text-left px-6 py-4 text-sm font-semibold text-slate-600">
-                                        Date
+                                        Designs Type
+                                    </th>
+
+                                    <th className="text-left px-6 py-4 text-sm font-semibold text-slate-600">
+                                        Designs
+                                    </th>
+
+                                    <th className="text-left px-6 py-4 text-sm font-semibold text-slate-600">
+                                        Cost Price
+                                    </th>
+
+                                    <th className="text-left px-6 py-4 text-sm font-semibold text-slate-600">
+                                        Quantity
                                     </th>
 
                                     <th className="text-right px-6 py-4 text-sm font-semibold text-slate-600">
@@ -410,16 +543,12 @@ export default function Stock() {
                             <tbody>
 
                                 {filteredEntries.map(
-                                    (entry, index) => (
+                                    (entry) => (
 
                                         <tr
                                             key={entry.id}
                                             className="border-b last:border-0 hover:bg-slate-50"
                                         >
-
-                                            <td className="px-6 py-4 text-sm text-slate-500">
-                                                {index + 1}
-                                            </td>
 
                                             <td className="px-6 py-4 font-medium text-slate-800">
                                                 {entry.bill_number}
@@ -430,7 +559,35 @@ export default function Stock() {
                                             </td>
 
                                             <td className="px-6 py-4 text-sm text-slate-600">
-                                                {entry.entry_date}
+                                                {getEntryValues(
+                                                    entry,
+                                                    (item) =>
+                                                        item.design_item
+                                                            ?.design_type?.name
+                                                )}
+                                            </td>
+
+                                            <td className="px-6 py-4 text-sm text-slate-600">
+                                                {getEntryValues(
+                                                    entry,
+                                                    (item) =>
+                                                        item.design_item?.name
+                                                )}
+                                            </td>
+
+                                            <td className="px-6 py-4 text-sm text-slate-600">
+                                                {getEntryValues(
+                                                    entry,
+                                                    (item) => item.cost_price
+                                                )}
+                                            </td>
+
+                                            <td className="px-6 py-4 text-sm text-slate-600">
+                                                {getEntryValues(
+                                                    entry,
+                                                    (item) =>
+                                                        item.total_quantity
+                                                )}
                                             </td>
 
                                             <td className="px-6 py-4">
@@ -444,6 +601,15 @@ export default function Stock() {
                                                         className="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
                                                     >
                                                         <Eye size={17} />
+                                                    </button>
+
+                                                    <button
+                                                        onClick={() =>
+                                                            openEditModal(entry)
+                                                        }
+                                                        className="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
+                                                    >
+                                                        <Pencil size={17} />
                                                     </button>
 
                                                     <button
@@ -491,11 +657,15 @@ export default function Stock() {
 
                             <div>
                                 <h3 className="text-lg font-semibold text-slate-800">
-                                    Add Stock Entry
+                                    {editingEntry
+                                        ? 'Edit Stock Entry'
+                                        : 'Add Stock Entry'}
                                 </h3>
 
                                 <p className="text-xs text-slate-500 mt-1">
-                                    Record products received from factory
+                                    {editingEntry
+                                        ? 'Update products received from factory'
+                                        : 'Record products received from factory'}
                                 </p>
                             </div>
 
@@ -618,7 +788,7 @@ export default function Stock() {
                                         className="inline-flex items-center gap-2 px-3 py-2 bg-slate-100 rounded-lg hover:bg-slate-200 text-sm"
                                     >
                                         <Plus size={16} />
-                                        Add Designs Type
+                                        Add Design
                                     </button>
 
                                 </div>
@@ -642,7 +812,7 @@ export default function Stock() {
                                             <div className="flex items-center justify-between">
 
                                                 <h5 className="font-medium text-slate-700">
-                                                    Designs Type #{itemIndex + 1}
+                                                    Design #{itemIndex + 1}
                                                 </h5>
 
                                                 <button
@@ -659,7 +829,7 @@ export default function Stock() {
 
                                             </div>
 
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
                                                 <div>
 
@@ -670,9 +840,8 @@ export default function Stock() {
                                                     <select
                                                         value={item.design_id}
                                                         onChange={(e) =>
-                                                            updateItem(
+                                                            handleDesignTypeChange(
                                                                 itemIndex,
-                                                                'design_id',
                                                                 e.target.value
                                                             )
                                                         }
@@ -698,6 +867,67 @@ export default function Stock() {
                                                                 </option>
                                                             )
                                                         )}
+
+                                                    </select>
+
+                                                </div>
+
+                                                <div>
+
+                                                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                                                        Designs
+                                                    </label>
+
+                                                    <select
+                                                        value={
+                                                            item.design_item_id
+                                                        }
+                                                        onChange={(e) =>
+                                                            updateItem(
+                                                                itemIndex,
+                                                                'design_item_id',
+                                                                e.target.value
+                                                            )
+                                                        }
+                                                        disabled={
+                                                            !item.design_id
+                                                        }
+                                                        required
+                                                        className="w-full border rounded-lg px-3 py-2.5 bg-white"
+                                                    >
+
+                                                        <option value="">
+                                                            Select Designs
+                                                        </option>
+
+                                                        {designItems
+                                                            .filter(
+                                                                (designItem) =>
+                                                                    Number(
+                                                                        designItem.design_type_id
+                                                                    ) ===
+                                                                    Number(
+                                                                        item.design_id
+                                                                    )
+                                                            )
+                                                            .map(
+                                                                (
+                                                                    designItem
+                                                                ) => (
+                                                                    <option
+                                                                        key={
+                                                                            designItem.id
+                                                                        }
+                                                                        value={
+                                                                            designItem.id
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            designItem.name
+                                                                        }
+                                                                    </option>
+                                                                )
+                                                            )}
 
                                                     </select>
 
@@ -793,24 +1023,40 @@ export default function Stock() {
                                                                         Select Color
                                                                     </option>
 
-                                                                    {colors.map(
-                                                                        (
-                                                                            availableColor
-                                                                        ) => (
-                                                                            <option
-                                                                                key={
-                                                                                    availableColor.id
-                                                                                }
-                                                                                value={
-                                                                                    availableColor.id
-                                                                                }
-                                                                            >
-                                                                                {
-                                                                                    availableColor.name
-                                                                                }
-                                                                            </option>
+                                                                    {colors
+                                                                        .filter(
+                                                                            (availableColor) =>
+                                                                                item.colors.every(
+                                                                                    (
+                                                                                        selectedColor,
+                                                                                        selectedIndex
+                                                                                    ) =>
+                                                                                        selectedIndex ===
+                                                                                            colorIndex ||
+                                                                                        Number(
+                                                                                            selectedColor.color_id
+                                                                                        ) !==
+                                                                                            availableColor.id
+                                                                                )
                                                                         )
-                                                                    )}
+                                                                        .map(
+                                                                            (
+                                                                                availableColor
+                                                                            ) => (
+                                                                                <option
+                                                                                    key={
+                                                                                        availableColor.id
+                                                                                    }
+                                                                                    value={
+                                                                                        availableColor.id
+                                                                                    }
+                                                                                >
+                                                                                    {
+                                                                                        availableColor.name
+                                                                                    }
+                                                                                </option>
+                                                                            )
+                                                                        )}
 
                                                                 </select>
 
@@ -922,7 +1168,9 @@ export default function Stock() {
                                     type="submit"
                                     className="px-5 py-2.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800"
                                 >
-                                    Save Stock
+                                    {editingEntry
+                                        ? 'Update Stock'
+                                        : 'Save Stock'}
                                 </button>
 
                             </div>
@@ -1004,7 +1252,9 @@ export default function Stock() {
                                     </p>
 
                                     <p className="font-medium">
-                                        {selectedEntry.entry_date}
+                                        {formatDate(
+                                            selectedEntry.entry_date
+                                        )}
                                     </p>
                                 </div>
 
@@ -1023,11 +1273,23 @@ export default function Stock() {
                                             </th>
 
                                             <th className="text-left px-4 py-3 text-sm">
+                                                Designs
+                                            </th>
+
+                                            <th className="text-left px-4 py-3 text-sm">
+                                                Color / Quantity
+                                            </th>
+
+                                            <th className="text-left px-4 py-3 text-sm">
                                                 Cost Price
                                             </th>
 
                                             <th className="text-left px-4 py-3 text-sm">
                                                 Quantity
+                                            </th>
+
+                                            <th className="text-left px-4 py-3 text-sm">
+                                                Total Price
                                             </th>
 
                                         </tr>
@@ -1045,8 +1307,20 @@ export default function Stock() {
                                                 >
 
                                                     <td className="px-4 py-3">
-                                                        {item.design?.name ||
+                                                        {item.design_item
+                                                            ?.design_type?.name ||
                                                             '-'}
+                                                    </td>
+
+                                                    <td className="px-4 py-3">
+                                                        {item.design_item?.name ||
+                                                            '-'}
+                                                    </td>
+
+                                                    <td className="px-4 py-3">
+                                                        {formatColorQuantities(
+                                                            item
+                                                        )}
                                                     </td>
 
                                                     <td className="px-4 py-3">
@@ -1055,6 +1329,10 @@ export default function Stock() {
 
                                                     <td className="px-4 py-3">
                                                         {item.total_quantity}
+                                                    </td>
+
+                                                    <td className="px-4 py-3">
+                                                        {formatLineTotal(item)}
                                                     </td>
 
                                                 </tr>

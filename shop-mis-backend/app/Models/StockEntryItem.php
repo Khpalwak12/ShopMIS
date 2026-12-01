@@ -10,7 +10,7 @@ class StockEntryItem extends Model
 {
     protected $fillable = [
         'stock_entry_id',
-        'design_id',
+        'design_item_id',
         'cost_price',
         'total_quantity',
         'remaining_quantity',
@@ -21,9 +21,9 @@ class StockEntryItem extends Model
         return $this->belongsTo(StockEntry::class);
     }
 
-    public function design(): BelongsTo
+    public function designItem(): BelongsTo
     {
-        return $this->belongsTo(Design::class);
+        return $this->belongsTo(DesignItem::class);
     }
 
     public function colors(): HasMany

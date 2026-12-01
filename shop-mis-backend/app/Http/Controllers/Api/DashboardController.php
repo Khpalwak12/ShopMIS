@@ -94,23 +94,23 @@ class DashboardController extends Controller
         /*
          * Low Stock
          */
-        $lowStock = DB::table('designs')
+        $lowStock = DB::table('design_items')
             ->join(
                 'stock_entry_items',
-                'designs.id',
+                'design_items.id',
                 '=',
-                'stock_entry_items.design_id'
+                'stock_entry_items.design_item_id'
             )
             ->select(
-                'designs.id',
-                'designs.name',
+                'design_items.id',
+                'design_items.name',
                 DB::raw(
                     'SUM(stock_entry_items.remaining_quantity) as remaining_quantity'
                 )
             )
             ->groupBy(
-                'designs.id',
-                'designs.name'
+                'design_items.id',
+                'design_items.name'
             )
             ->having(
                 'remaining_quantity',

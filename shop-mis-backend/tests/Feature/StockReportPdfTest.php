@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Design;
+use App\Models\DesignItem;
 use App\Models\Factory;
 use App\Models\StockEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,7 +15,12 @@ class StockReportPdfTest extends TestCase
 
     public function test_stock_report_can_be_exported_as_pdf(): void
     {
-        Design::create(['name' => 'Test Design']);
+        $designType = Design::create(['name' => 'Test Type']);
+
+        DesignItem::create([
+            'design_type_id' => $designType->id,
+            'name' => 'Test Design',
+        ]);
 
         $response = $this->get('/api/reports/stock/pdf');
 
@@ -29,7 +35,11 @@ class StockReportPdfTest extends TestCase
     {
         $factory = Factory::create(['name' => 'Report Factory']);
         $otherFactory = Factory::create(['name' => 'Other Factory']);
-        $design = Design::create(['name' => 'Report Design']);
+        $designType = Design::create(['name' => 'Report Type']);
+        $designItem = DesignItem::create([
+            'design_type_id' => $designType->id,
+            'name' => 'Report Design',
+        ]);
 
         $stockEntry = StockEntry::create([
             'factory_id' => $factory->id,
@@ -38,7 +48,7 @@ class StockReportPdfTest extends TestCase
         ]);
 
         $stockEntry->items()->create([
-            'design_id' => $design->id,
+            'design_item_id' => $designItem->id,
             'cost_price' => 100,
             'total_quantity' => 20,
             'remaining_quantity' => 8,
@@ -46,7 +56,7 @@ class StockReportPdfTest extends TestCase
 
         $this->getJson("/api/reports/stock?factory_id={$factory->id}")
             ->assertOk()
-            ->assertJsonPath('data.0.id', $design->id)
+            ->assertJsonPath('data.0.id', $designItem->id)
             ->assertJsonPath('data.0.name', 'Report Design')
             ->assertJsonPath('data.0.total_stock', 20)
             ->assertJsonPath('data.0.sold_quantity', 12)
@@ -57,5 +67,11 @@ class StockReportPdfTest extends TestCase
         $this->getJson("/api/reports/stock?factory_id={$otherFactory->id}")
             ->assertOk()
             ->assertJsonCount(0, 'data');
+
+        $this->getJson("/api/reports/stock/design/{$designItem->id}")
+            ->assertOk()
+            ->assertJsonPath('data.design.id', $designItem->id)
+            ->assertJsonPath('data.design.name', 'Report Design')
+            ->assertJsonPath('data.summary.total_stock', 20);
     }
 }
