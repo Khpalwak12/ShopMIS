@@ -3,6 +3,7 @@ import {
     Plus,
     Search,
     Eye,
+    Pencil,
     X,
     Trash2,
 } from 'lucide-react'
@@ -15,8 +16,9 @@ export default function Sales() {
 
     const [sales, setSales] = useState([])
     const [customers, setCustomers] = useState([])
-    const [designs, setDesigns] = useState([])
-    const [colors, setColors] = useState([])
+    const [designTypes, setDesignTypes] = useState([])
+    const [designItems, setDesignItems] = useState([])
+    const [designStocks, setDesignStocks] = useState({})
 
     const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState('')
@@ -25,12 +27,13 @@ export default function Sales() {
     const [showDetails, setShowDetails] = useState(false)
 
     const [selectedSale, setSelectedSale] = useState(null)
+    const [editingSale, setEditingSale] = useState(null)
 
     const [form, setForm] = useState({
         customer_id: '',
         sale_date: new Date()
             .toISOString()
-            .slice(0, 16),
+            .slice(0, 10),
 
         paid_amount: '',
         notes: '',
@@ -55,17 +58,17 @@ export default function Sales() {
             const [
                 salesResponse,
                 customersResponse,
-                designsResponse,
-                colorsResponse,
+                designTypesResponse,
+                designItemsResponse,
             ] = await Promise.all([
 
                 api.get('/sales'),
 
                 api.get('/customers'),
 
-                api.get('/design-items'),
+                api.get('/designs'),
 
-                api.get('/colors'),
+                api.get('/design-items'),
 
             ])
 
@@ -77,12 +80,12 @@ export default function Sales() {
                 customersResponse.data.data
             )
 
-            setDesigns(
-                designsResponse.data.data
+            setDesignTypes(
+                designTypesResponse.data.data
             )
 
-            setColors(
-                colorsResponse.data.data
+            setDesignItems(
+                designItemsResponse.data.data
             )
 
         } catch (error) {
@@ -110,13 +113,17 @@ export default function Sales() {
 
     const openCreateModal = () => {
 
+        setEditingSale(null)
+
+        setDesignStocks({})
+
         setForm({
 
             customer_id: '',
 
             sale_date: new Date()
                 .toISOString()
-                .slice(0, 16),
+                .slice(0, 10),
 
             paid_amount: '',
 
@@ -134,6 +141,112 @@ export default function Sales() {
     const closeModal = () => {
 
         setShowModal(false)
+
+        setEditingSale(null)
+
+    }
+
+
+    const openEditModal = (sale) => {
+
+        setEditingSale(sale)
+
+        setDesignStocks({})
+
+        setForm({
+
+            customer_id:
+                sale.customer_id ?? '',
+
+            sale_date:
+                formatDate(sale.sale_date),
+
+            paid_amount:
+                sale.paid_amount ?? '',
+
+            notes:
+                sale.notes || '',
+
+            items:
+                (sale.items || []).map(item => ({
+
+                    design_id:
+                        item.design_item?.design_type_id ||
+                        '',
+
+                    design_item_id:
+                        item.design_item_id || '',
+
+                    selling_price:
+                        item.selling_price ?? '',
+
+                    colors:
+                        (item.colors || []).map(color => ({
+
+                            color_id:
+                                color.color_id,
+
+                            quantity:
+                                color.quantity,
+
+                        })),
+
+                })),
+
+        })
+
+        const designItemIds = [
+            ...new Set(
+                (sale.items || [])
+                    .map(item => item.design_item_id)
+                    .filter(Boolean)
+            ),
+        ]
+
+        designItemIds.forEach(designItemId =>
+            fetchDesignStock(designItemId)
+        )
+
+        setShowModal(true)
+
+    }
+
+
+    const handleDelete = async (sale) => {
+
+        const confirmed = window.confirm(
+            `Are you sure you want to delete sale ${sale.invoice_number}?`
+        )
+
+        if (!confirmed) {
+            return
+        }
+
+        try {
+
+            const response = await api.delete(
+                `/sales/${sale.id}`
+            )
+
+            fetchData()
+
+            showSuccess(
+                response.data?.message ||
+                    'Sale deleted successfully.',
+                'Sale Deleted'
+            )
+
+        } catch (error) {
+
+            console.error(error)
+
+            showError(
+                error.response?.data?.message ||
+                    'Failed to delete sale.',
+                'Delete Failed'
+            )
+
+        }
 
     }
 
@@ -153,6 +266,8 @@ export default function Sales() {
                 ...previous.items,
 
                 {
+
+                    design_id: '',
 
                     design_item_id: '',
 
@@ -214,6 +329,170 @@ export default function Sales() {
             }
 
         })
+
+    }
+
+
+    const handleDesignTypeChange = (
+        itemIndex,
+        value
+    ) => {
+
+        setForm(previous => {
+
+            const items = [
+                ...previous.items
+            ]
+
+            items[itemIndex] = {
+
+                ...items[itemIndex],
+
+                design_id: value,
+
+                design_item_id: '',
+
+                colors: [],
+
+            }
+
+            return {
+
+                ...previous,
+
+                items,
+
+            }
+
+        })
+
+    }
+
+
+    const fetchDesignStock = async (designItemId) => {
+
+        if (!designItemId) {
+            return
+        }
+
+        try {
+
+            const response = await api.get(
+                `/reports/stock/design/${designItemId}`
+            )
+
+            setDesignStocks(previous => ({
+
+                ...previous,
+
+                [designItemId]: response.data.data,
+
+            }))
+
+        } catch (error) {
+
+            console.error(error)
+
+        }
+
+    }
+
+
+    const handleDesignItemChange = (
+        itemIndex,
+        value
+    ) => {
+
+        setForm(previous => {
+
+            const items = [
+                ...previous.items
+            ]
+
+            const currentItem = items[itemIndex]
+
+            if (
+                String(currentItem.design_item_id) ===
+                String(value)
+            ) {
+                return previous
+            }
+
+            items[itemIndex] = {
+
+                ...currentItem,
+
+                design_item_id: value,
+
+                colors: [],
+
+            }
+
+            return {
+
+                ...previous,
+
+                items,
+
+            }
+
+        })
+
+        fetchDesignStock(value)
+
+    }
+
+
+    const getCostPrices = (stock) => {
+
+        const prices = (stock?.batches || [])
+            .map(batch => batch.cost_price)
+            .filter(
+                (price, index, all) =>
+                    price &&
+                    all.indexOf(price) === index
+            )
+
+        return prices.length ? prices.join(', ') : '-'
+
+    }
+
+
+    const getAvailableColors = (stock) => {
+
+        const values = (stock?.colors || [])
+            .filter(color =>
+                Number(color.remaining_quantity) > 0
+            )
+            .map(color =>
+                `${color.color_name} ${color.remaining_quantity}`
+            )
+
+        return values.length ? values.join(', ') : '-'
+
+    }
+
+
+    const getColorOptionsForItem = (item) => {
+
+        const stockColors =
+            designStocks[item.design_item_id]?.colors ||
+            []
+
+        return stockColors
+            .filter(color =>
+                Number(color.remaining_quantity) > 0
+            )
+            .map(color => ({
+
+                id: color.color_id,
+
+                name: color.color_name,
+
+                remaining_quantity:
+                    color.remaining_quantity,
+
+            }))
 
     }
 
@@ -422,6 +701,8 @@ export default function Sales() {
 
         e.preventDefault()
 
+        const isEditing = Boolean(editingSale)
+
         try {
 
             const totalAmount =
@@ -467,6 +748,11 @@ export default function Sales() {
                 items:
                     form.items.map(item => ({
 
+                        design_id:
+                            Number(
+                                item.design_id
+                            ),
+
                         design_item_id:
                             Number(
                                 item.design_item_id
@@ -509,10 +795,15 @@ export default function Sales() {
             }
 
 
-            const response = await api.post(
-                '/sales',
-                payload
-            )
+            const response = isEditing
+                ? await api.put(
+                    `/sales/${editingSale.id}`,
+                    payload
+                )
+                : await api.post(
+                    '/sales',
+                    payload
+                )
 
             closeModal()
 
@@ -520,15 +811,21 @@ export default function Sales() {
 
             showSuccess(
                 response.data?.message ||
-                    'Sale created successfully.',
-                'Sale Created'
+                    (isEditing
+                        ? 'Sale updated successfully.'
+                        : 'Sale created successfully.'),
+                isEditing
+                    ? 'Sale Updated'
+                    : 'Sale Created'
             )
         } catch (error) {
             console.error(error)
 
             showError(
                 error.response?.data?.message ||
-                    'Failed to create sale.',
+                    (isEditing
+                        ? 'Failed to update sale.'
+                        : 'Failed to create sale.'),
                 'Save Failed'
             )
         }
@@ -735,7 +1032,7 @@ export default function Sales() {
 
                                             <td className="px-6 py-4">
 
-                                                <div className="flex justify-end">
+                                                <div className="flex justify-end gap-1">
 
                                                     <button
                                                         onClick={() => {
@@ -749,10 +1046,39 @@ export default function Sales() {
                                                             )
 
                                                         }}
+                                                        title="View Sale"
                                                         className="p-2 hover:bg-slate-100 rounded-lg"
                                                     >
 
                                                         <Eye size={17} />
+
+                                                    </button>
+
+                                                    <button
+                                                        onClick={() =>
+                                                            openEditModal(
+                                                                sale
+                                                            )
+                                                        }
+                                                        title="Edit Sale"
+                                                        className="p-2 hover:bg-slate-100 rounded-lg"
+                                                    >
+
+                                                        <Pencil size={17} />
+
+                                                    </button>
+
+                                                    <button
+                                                        onClick={() =>
+                                                            handleDelete(
+                                                                sale
+                                                            )
+                                                        }
+                                                        title="Delete Sale"
+                                                        className="p-2 hover:bg-red-50 text-red-500 rounded-lg"
+                                                    >
+
+                                                        <Trash2 size={17} />
 
                                                     </button>
 
@@ -776,7 +1102,7 @@ export default function Sales() {
             </div>
 
 
-            {/* Create Sale Modal */}
+            {/* Create / Edit Sale Modal */}
 
             {showModal && (
 
@@ -799,13 +1125,17 @@ export default function Sales() {
 
                                 <h3 className="text-lg font-semibold">
 
-                                    New Sale
+                                    {editingSale
+                                        ? 'Edit Sale'
+                                        : 'New Sale'}
 
                                 </h3>
 
                                 <p className="text-xs text-slate-500">
 
-                                    Create customer sale
+                                    {editingSale
+                                        ? editingSale.invoice_number
+                                        : 'Create customer sale'}
 
                                 </p>
 
@@ -902,7 +1232,7 @@ export default function Sales() {
                                     </label>
 
                                     <input
-                                        type="datetime-local"
+                                        type="date"
                                         value={
                                             form.sale_date
                                         }
@@ -1003,7 +1333,64 @@ export default function Sales() {
                                             </div>
 
 
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+
+                                                {/* Design Type */}
+
+                                                <div>
+
+                                                    <label className="block text-sm font-medium mb-1">
+
+                                                        Designs Type
+
+                                                    </label>
+
+                                                    <select
+                                                        value={
+                                                            item.design_id
+                                                        }
+                                                        onChange={e =>
+                                                            handleDesignTypeChange(
+                                                                itemIndex,
+                                                                e.target.value
+                                                            )
+                                                        }
+                                                        required
+                                                        className="w-full border rounded-lg px-3 py-2.5 bg-white"
+                                                    >
+
+                                                        <option value="">
+
+                                                            Select Designs Type
+
+                                                        </option>
+
+
+                                                        {designTypes.map(
+                                                            designType => (
+
+                                                                <option
+                                                                    key={
+                                                                        designType.id
+                                                                    }
+                                                                    value={
+                                                                        designType.id
+                                                                    }
+                                                                >
+
+                                                                    {
+                                                                        designType.name
+                                                                    }
+
+                                                                </option>
+
+                                                            )
+                                                        )}
+
+                                                    </select>
+
+                                                </div>
 
 
                                                 {/* Design */}
@@ -1021,11 +1408,13 @@ export default function Sales() {
                                                             item.design_item_id
                                                         }
                                                         onChange={e =>
-                                                            updateItem(
+                                                            handleDesignItemChange(
                                                                 itemIndex,
-                                                                'design_item_id',
                                                                 e.target.value
                                                             )
+                                                        }
+                                                        disabled={
+                                                            !item.design_id
                                                         }
                                                         required
                                                         className="w-full border rounded-lg px-3 py-2.5 bg-white"
@@ -1038,26 +1427,36 @@ export default function Sales() {
                                                         </option>
 
 
-                                                        {designs.map(
-                                                            design => (
-
-                                                                <option
-                                                                    key={
-                                                                        design.id
-                                                                    }
-                                                                    value={
-                                                                        design.id
-                                                                    }
-                                                                >
-
-                                                                    {
-                                                                        design.name
-                                                                    }
-
-                                                                </option>
-
+                                                        {designItems
+                                                            .filter(
+                                                                designItem =>
+                                                                    Number(
+                                                                        designItem.design_type_id
+                                                                    ) ===
+                                                                    Number(
+                                                                        item.design_id
+                                                                    )
                                                             )
-                                                        )}
+                                                            .map(
+                                                                designItem => (
+
+                                                                    <option
+                                                                        key={
+                                                                            designItem.id
+                                                                        }
+                                                                        value={
+                                                                            designItem.id
+                                                                        }
+                                                                    >
+
+                                                                        {
+                                                                            designItem.name
+                                                                        }
+
+                                                                    </option>
+
+                                                                )
+                                                            )}
 
                                                     </select>
 
@@ -1098,6 +1497,51 @@ export default function Sales() {
                                             </div>
 
 
+                                            {item.design_item_id && (
+
+                                                <div className="text-xs text-slate-600 bg-slate-50 border rounded-lg px-3 py-2">
+
+                                                    Cost Price:{' '}
+
+                                                    <span className="font-medium text-slate-800">
+
+                                                        {designStocks[
+                                                            item.design_item_id
+                                                        ]
+                                                            ? getCostPrices(
+                                                                designStocks[
+                                                                    item.design_item_id
+                                                                ]
+                                                            )
+                                                            : 'Loading...'}
+
+                                                    </span>
+
+                                                    <span className="mx-2 text-slate-300">
+                                                        |
+                                                    </span>
+
+                                                    Available Colors:{' '}
+
+                                                    <span className="font-medium text-slate-800">
+
+                                                        {designStocks[
+                                                            item.design_item_id
+                                                        ]
+                                                            ? getAvailableColors(
+                                                                designStocks[
+                                                                    item.design_item_id
+                                                                ]
+                                                            )
+                                                            : 'Loading...'}
+
+                                                    </span>
+
+                                                </div>
+
+                                            )}
+
+
                                             {/* Colors */}
 
                                             <div>
@@ -1118,7 +1562,13 @@ export default function Sales() {
                                                                 itemIndex
                                                             )
                                                         }
-                                                        className="text-sm hover:underline"
+                                                        disabled={
+                                                            !item.design_item_id ||
+                                                            getColorOptionsForItem(
+                                                                item
+                                                            ).length === 0
+                                                        }
+                                                        className="text-sm hover:underline disabled:text-slate-400 disabled:cursor-not-allowed"
                                                     >
 
                                                         + Add Color
@@ -1167,7 +1617,9 @@ export default function Sales() {
                                                                     </option>
 
 
-                                                                    {colors
+                                                                    {getColorOptionsForItem(
+                                                                        item
+                                                                    )
                                                                         .filter(
                                                                             colorOption =>
                                                                                 item.colors.every(
@@ -1196,7 +1648,7 @@ export default function Sales() {
                                                                                 >
 
                                                                                     {
-                                                                                        colorOption.name
+                                                                                        `${colorOption.name} (${colorOption.remaining_quantity})`
                                                                                     }
 
                                                                                 </option>
@@ -1422,7 +1874,9 @@ export default function Sales() {
                                     className="px-5 py-2.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800"
                                 >
 
-                                    Save Sale
+                                    {editingSale
+                                        ? 'Update Sale'
+                                        : 'Save Sale'}
 
                                 </button>
 
