@@ -836,6 +836,25 @@ export default function Sales() {
     // Search
     // ------------------------------------------------
 
+    const getSaleValues = (sale, getValue) => {
+
+        const values = (sale.items || []).map(item => {
+
+            const value = getValue(item)
+
+            return value === '' ||
+                value === null ||
+                value === undefined
+                ? '-'
+                : String(value)
+
+        })
+
+        return values.length ? values.join(', ') : '-'
+
+    }
+
+
     const filteredSales =
         sales.filter(sale => {
 
@@ -961,11 +980,19 @@ export default function Sales() {
                                 <tr>
 
                                     <th className="text-left px-6 py-4">
-                                        Invoice
+                                        Bill Number
                                     </th>
 
                                     <th className="text-left px-6 py-4">
                                         Customer
+                                    </th>
+
+                                    <th className="text-left px-6 py-4">
+                                        Designs Type
+                                    </th>
+
+                                    <th className="text-left px-6 py-4">
+                                        Designs
                                     </th>
 
                                     <th className="text-left px-6 py-4">
@@ -1012,6 +1039,25 @@ export default function Sales() {
                                                     sale.customer?.name ||
                                                     'General Customer'
                                                 }
+                                            </td>
+
+                                            <td className="px-6 py-4">
+                                                {getSaleValues(
+                                                    sale,
+                                                    item =>
+                                                        item.design_item
+                                                            ?.design_type
+                                                            ?.name
+                                                )}
+                                            </td>
+
+                                            <td className="px-6 py-4">
+                                                {getSaleValues(
+                                                    sale,
+                                                    item =>
+                                                        item.design_item
+                                                            ?.name
+                                                )}
                                             </td>
 
                                             <td className="px-6 py-4">
@@ -2030,6 +2076,10 @@ export default function Sales() {
                                             <tr>
 
                                                 <th className="text-left px-4 py-3">
+                                                    Designs Type
+                                                </th>
+
+                                                <th className="text-left px-4 py-3">
                                                     Designs
                                                 </th>
 
@@ -2061,6 +2111,15 @@ export default function Sales() {
                                                         }
                                                         className="border-t"
                                                     >
+
+                                                        <td className="px-4 py-3">
+                                                            {
+                                                                item.design_item
+                                                                    ?.design_type
+                                                                    ?.name ||
+                                                                '-'
+                                                            }
+                                                        </td>
 
                                                         <td className="px-4 py-3">
                                                             {

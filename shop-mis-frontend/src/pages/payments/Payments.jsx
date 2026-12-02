@@ -1,36 +1,35 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import api from '../../services/api'
+import { Pencil, Trash2 } from 'lucide-react'
+import useCrud from '../../hooks/useCrud'
 
 export default function Payments() {
-    const [payments, setPayments] = useState([])
-    const [loading, setLoading] = useState(true)
+    const {
+        data: payments,
+        loading,
+        saving,
+        fetchData,
+        remove,
+    } = useCrud('/payments')
+
     const [search, setSearch] = useState('')
 
     useEffect(() => {
-        fetchPayments()
-    }, [])
+        fetchData()
+    }, [fetchData])
 
-    const fetchPayments = async () => {
-        try {
-            setLoading(true)
+    const handleDelete = async (payment) => {
+        const confirmed = window.confirm(
+            `Are you sure you want to delete this payment of ${Number(
+                payment.amount
+            ).toLocaleString()} AFN?`
+        )
 
-            const response = await api.get('/payments')
-
-            const data = response.data?.data
-
-            setPayments(
-                Array.isArray(data)
-                    ? data
-                    : []
-            )
-        } catch (error) {
-            console.error('Payments API Error:', error)
-
-            setPayments([])
-        } finally {
-            setLoading(false)
+        if (!confirmed) {
+            return
         }
+
+        await remove(payment.id)
     }
 
     const filteredPayments = payments.filter((payment) => {
@@ -99,7 +98,7 @@ export default function Payments() {
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search by customer, invoice or amount..."
+                    placeholder="Search by customer, bill number or amount..."
                     className="w-full rounded-lg border border-slate-300 px-4 py-2.5 outline-none focus:border-blue-500"
                 />
 
@@ -123,7 +122,7 @@ export default function Payments() {
                                 </th>
 
                                 <th className="px-5 py-3 text-left text-sm font-semibold text-slate-600">
-                                    Invoice
+                                    Bill Number
                                 </th>
 
                                 <th className="px-5 py-3 text-left text-sm font-semibold text-slate-600">
@@ -136,6 +135,10 @@ export default function Payments() {
 
                                 <th className="px-5 py-3 text-left text-sm font-semibold text-slate-600">
                                     Notes
+                                </th>
+
+                                <th className="px-5 py-3 text-right text-sm font-semibold text-slate-600">
+                                    Actions
                                 </th>
 
                             </tr>
@@ -187,6 +190,37 @@ export default function Payments() {
 
                                         </td>
 
+
+                                        <td className="px-5 py-4">
+
+                                            <div className="flex justify-end gap-1">
+
+                                                <Link
+                                                    to={`/payments/${payment.id}/edit`}
+                                                    title="Edit Payment"
+                                                    className="rounded-lg p-2 hover:bg-slate-100"
+                                                >
+                                                    <Pencil size={17} />
+                                                </Link>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleDelete(
+                                                            payment
+                                                        )
+                                                    }
+                                                    disabled={saving}
+                                                    title="Delete Payment"
+                                                    className="rounded-lg p-2 text-red-500 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                                >
+                                                    <Trash2 size={17} />
+                                                </button>
+
+                                            </div>
+
+                                        </td>
+
                                     </tr>
 
                                 ))
@@ -196,7 +230,7 @@ export default function Payments() {
                                 <tr>
 
                                     <td
-                                        colSpan="5"
+                                        colSpan="6"
                                         className="px-5 py-10 text-center text-sm text-slate-500"
                                     >
                                         No payments found.

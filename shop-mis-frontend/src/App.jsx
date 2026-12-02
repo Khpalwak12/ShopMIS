@@ -82,6 +82,11 @@ function App() {
           />
 
           <Route
+            path="payments/:id/edit"
+            element={<AddPayment />}
+          />
+
+          <Route
             path="expenses"
             element={<Expenses />}
           />

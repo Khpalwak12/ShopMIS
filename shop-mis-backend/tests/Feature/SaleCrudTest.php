@@ -61,7 +61,12 @@ class SaleCrudTest extends TestCase
             ],
         ])->assertCreated()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.total_amount', 50);
+            ->assertJsonPath('data.invoice_number', '1')
+            ->assertJsonPath('data.total_amount', 50)
+            ->assertJsonPath(
+                'data.items.0.design_item.design_type.name',
+                'Sale Type'
+            );
 
         $this->assertDatabaseHas('sale_items', [
             'design_item_id' => $designItem->id,
@@ -81,6 +86,62 @@ class SaleCrudTest extends TestCase
         $this->getJson("/api/reports/stock/design/{$designItem->id}")
             ->assertOk()
             ->assertJsonPath('data.colors.0.remaining_quantity', 5);
+    }
+
+    public function test_generates_sequential_bill_numbers(): void
+    {
+        $factory = Factory::create(['name' => 'Bill Factory']);
+        $color = Color::create(['name' => 'Orange']);
+        $designType = Design::create(['name' => 'Bill Type']);
+        $designItem = DesignItem::create([
+            'design_type_id' => $designType->id,
+            'name' => 'Bill Design',
+        ]);
+
+        $stockEntry = StockEntry::create([
+            'factory_id' => $factory->id,
+            'bill_number' => 'BILL-NUMBER-1',
+            'entry_date' => '2026-01-15',
+        ]);
+
+        $stockItem = $stockEntry->items()->create([
+            'design_item_id' => $designItem->id,
+            'cost_price' => 50,
+            'total_quantity' => 10,
+            'remaining_quantity' => 10,
+        ]);
+
+        $stockItem->colors()->create([
+            'color_id' => $color->id,
+            'quantity' => 10,
+            'remaining_quantity' => 10,
+        ]);
+
+        $payload = [
+            'sale_date' => '2026-01-20',
+            'paid_amount' => 0,
+            'items' => [
+                [
+                    'design_id' => $designType->id,
+                    'design_item_id' => $designItem->id,
+                    'selling_price' => 10,
+                    'colors' => [
+                        [
+                            'color_id' => $color->id,
+                            'quantity' => 1,
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        $this->postJson('/api/sales', $payload)
+            ->assertCreated()
+            ->assertJsonPath('data.invoice_number', '1');
+
+        $this->postJson('/api/sales', $payload)
+            ->assertCreated()
+            ->assertJsonPath('data.invoice_number', '2');
     }
 
     public function test_rejects_a_design_that_does_not_belong_to_the_selected_type(): void

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import api from '../services/api'
 import useNotice from './useNotice'
 
@@ -10,7 +10,7 @@ export default function useCrud(endpoint) {
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
 
-    const fetchData = async () => {
+    const fetchData = useCallback(async () => {
         try {
             setLoading(true)
             setError('')
@@ -28,7 +28,7 @@ export default function useCrud(endpoint) {
         } finally {
             setLoading(false)
         }
-    }
+    }, [endpoint])
 
     const create = async (payload) => {
         try {

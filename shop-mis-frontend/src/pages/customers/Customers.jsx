@@ -450,7 +450,8 @@
 // }
 
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Pencil, Trash2 } from 'lucide-react'
 
 import useCrud from '../../hooks/useCrud'
 import useForm from '../../hooks/useForm'
@@ -474,21 +475,43 @@ export default function Customers() {
         saving,
         error,
         setError,
+        fetchData,
         create,
+        update,
+        remove,
     } = useCrud('/customers')
 
     const {
         form,
+        setForm,
         handleChange,
         resetForm,
     } = useForm(initialForm)
 
     const [search, setSearch] = useState('')
     const [showAddModal, setShowAddModal] = useState(false)
+    const [editingCustomer, setEditingCustomer] = useState(null)
+
+    useEffect(() => {
+        fetchData()
+    }, [fetchData])
 
     const openAddModal = () => {
+        setEditingCustomer(null)
         setError('')
         resetForm()
+        setShowAddModal(true)
+    }
+
+    const openEditModal = (customer) => {
+        setEditingCustomer(customer)
+        setError('')
+        setForm({
+            name: customer.name || '',
+            phone: customer.phone || '',
+            address: customer.address || '',
+            notes: customer.notes || '',
+        })
         setShowAddModal(true)
     }
 
@@ -496,6 +519,7 @@ export default function Customers() {
         if (saving) return
 
         setShowAddModal(false)
+        setEditingCustomer(null)
         resetForm()
     }
 
@@ -507,16 +531,32 @@ export default function Customers() {
             return
         }
 
-        const success = await create({
+        const payload = {
             name: form.name.trim(),
             phone: form.phone || null,
             address: form.address || null,
             notes: form.notes || null,
-        })
+        }
+
+        const success = editingCustomer
+            ? await update(editingCustomer.id, payload)
+            : await create(payload)
 
         if (success) {
             closeAddModal()
         }
+    }
+
+    const handleDelete = async (customer) => {
+        const confirmed = window.confirm(
+            `Are you sure you want to delete ${customer.name}?`
+        )
+
+        if (!confirmed) {
+            return
+        }
+
+        await remove(customer.id)
     }
 
     const filteredCustomers = customers.filter((customer) => {
@@ -630,6 +670,10 @@ export default function Customers() {
                                     <th className="px-5 py-3 font-medium text-slate-600">
                                         Due
                                     </th>
+
+                                    <th className="px-5 py-3 text-right font-medium text-slate-600">
+                                        Actions
+                                    </th>
                                 </tr>
                             </thead>
 
@@ -666,6 +710,36 @@ export default function Customers() {
                                         <td className="px-5 py-4 font-medium text-red-600">
                                             {customer.sales_sum_due_amount ?? 0}
                                         </td>
+
+                                        <td className="px-5 py-4">
+                                            <div className="flex justify-end gap-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        openEditModal(
+                                                            customer
+                                                        )
+                                                    }
+                                                    title="Edit Customer"
+                                                    className="p-2 hover:bg-slate-100 rounded-lg"
+                                                >
+                                                    <Pencil size={17} />
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleDelete(
+                                                            customer
+                                                        )
+                                                    }
+                                                    title="Delete Customer"
+                                                    className="p-2 hover:bg-red-50 text-red-500 rounded-lg"
+                                                >
+                                                    <Trash2 size={17} />
+                                                </button>
+                                            </div>
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -675,12 +749,20 @@ export default function Customers() {
                 )}
             </div>
 
-            {/* Add Customer */}
+            {/* Add / Edit Customer */}
             <Modal
                 open={showAddModal}
                 onClose={closeAddModal}
-                title="Add Customer"
-                description="Enter customer information."
+                title={
+                    editingCustomer
+                        ? 'Edit Customer'
+                        : 'Add Customer'
+                }
+                description={
+                    editingCustomer
+                        ? 'Update customer information.'
+                        : 'Enter customer information.'
+                }
                 disabled={saving}
             >
                 <form
@@ -747,7 +829,11 @@ export default function Customers() {
                             type="submit"
                             loading={saving}
                         >
-                            Save Customer
+                            {
+                                editingCustomer
+                                    ? 'Update Customer'
+                                    : 'Save Customer'
+                            }
                         </Button>
 
                     </div>

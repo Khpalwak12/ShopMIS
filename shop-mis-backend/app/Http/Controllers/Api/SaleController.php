@@ -10,13 +10,12 @@ use App\Models\StockEntryColor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class SaleController extends Controller
 {
     private const WITH_RELATIONS = [
         'customer',
-        'items.designItem',
+        'items.designItem.designType',
         'items.colors.color',
         'items.allocations',
     ];
@@ -50,11 +49,9 @@ class SaleController extends Controller
             );
 
             /*
-             * Generate invoice number.
+             * Generate bill number.
              */
-            $invoiceNumber = 'INV-'.now()->format('YmdHis').'-'.Str::upper(
-                Str::random(4)
-            );
+            $invoiceNumber = $this->generateBillNumber();
 
             /*
              * Create Sale.
@@ -146,6 +143,22 @@ class SaleController extends Controller
             'success' => true,
             'message' => 'Sale deleted successfully.',
         ]);
+    }
+
+    private function generateBillNumber(): string
+    {
+        $lastNumber = Sale::query()
+            ->lockForUpdate()
+            ->pluck('invoice_number')
+            ->map(function (mixed $invoiceNumber): int {
+                return is_string($invoiceNumber) &&
+                    ctype_digit($invoiceNumber)
+                    ? (int) $invoiceNumber
+                    : 0;
+            })
+            ->max();
+
+        return (string) (((int) $lastNumber) + 1);
     }
 
     private function validateSale(Request $request): array

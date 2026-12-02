@@ -110,6 +110,8 @@ Route::apiResource(
     'index',
     'store',
     'show',
+    'update',
+    'destroy',
 ]);
 
 /*
