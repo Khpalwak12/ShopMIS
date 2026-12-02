@@ -3,18 +3,26 @@ import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
 import useNotice from '../../hooks/useNotice'
 
-export default function AddExpense() {
+export default function AddExpense({
+    expense = null,
+    onClose = null,
+    onSaved = null,
+}) {
     const navigate = useNavigate()
+    const isEditing = Boolean(expense)
+    const isEmbedded = Boolean(onClose)
     const { showSuccess, showError } = useNotice()
 
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
 
     const [formData, setFormData] = useState({
-        category_name: '',
-        amount: '',
-        expense_date: new Date().toISOString().split('T')[0],
-        description: '',
+        category_name: expense?.category?.name || '',
+        amount: expense?.amount ?? '',
+        expense_date: expense?.expense_date
+            ? String(expense.expense_date).slice(0, 10)
+            : new Date().toISOString().split('T')[0],
+        description: expense?.description || '',
     })
 
     const handleChange = (e) => {
@@ -49,22 +57,32 @@ export default function AddExpense() {
         try {
             setLoading(true)
 
-            const response = await api.post('/expenses', {
+            const payload = {
                 category_name: formData.category_name.trim(),
                 amount: Number(formData.amount),
                 expense_date: formData.expense_date,
                 description: formData.description.trim() || null,
-            })
+            }
+
+            const response = isEditing
+                ? await api.put(`/expenses/${expense.id}`, payload)
+                : await api.post('/expenses', payload)
 
             showSuccess(
                 response.data?.message ||
-                    'Expense recorded successfully.',
-                'Expense Recorded'
+                    (isEditing
+                        ? 'Expense updated successfully.'
+                        : 'Expense recorded successfully.'),
+                isEditing ? 'Expense Updated' : 'Expense Recorded'
             )
 
-            navigate('/expenses')
+            if (onSaved) {
+                onSaved()
+            } else {
+                navigate('/expenses')
+            }
         } catch (error) {
-            console.error('Expense Store Error:', error)
+            console.error('Expense Save Error:', error)
 
             const validationErrors =
                 error.response?.data?.errors
@@ -76,33 +94,44 @@ export default function AddExpense() {
                   'Failed to save expense.'
 
             setError(message)
-            showError(message, 'Save Failed')
+            showError(
+                message,
+                isEditing ? 'Update Failed' : 'Save Failed'
+            )
         } finally {
             setLoading(false)
         }
     }
 
     return (
-        <div className="max-w-3xl space-y-6">
+        <div className={isEmbedded ? '' : 'max-w-3xl space-y-6'}>
 
             {/* Header */}
 
-            <div>
-                <h1 className="text-2xl font-bold text-slate-800">
-                    Add Expense
-                </h1>
+            {!isEmbedded && (
+                <div>
+                    <h1 className="text-2xl font-bold text-slate-800">
+                        {isEditing ? 'Edit Expense' : 'Add Expense'}
+                    </h1>
 
-                <p className="mt-1 text-sm text-slate-500">
-                    Record a new business expense
-                </p>
-            </div>
+                    <p className="mt-1 text-sm text-slate-500">
+                        {isEditing
+                            ? 'Update a business expense'
+                            : 'Record a new business expense'}
+                    </p>
+                </div>
+            )}
 
 
             {/* Form */}
 
             <form
                 onSubmit={handleSubmit}
-                className="rounded-xl border bg-white p-6 shadow-sm"
+                className={
+                    isEmbedded
+                        ? 'p-6'
+                        : 'rounded-xl border bg-white p-6 shadow-sm'
+                }
             >
 
                 {/* Error */}
@@ -222,7 +251,11 @@ export default function AddExpense() {
 
                     <button
                         type="button"
-                        onClick={() => navigate('/expenses')}
+                        onClick={() =>
+                            onClose
+                                ? onClose()
+                                : navigate('/expenses')
+                        }
                         disabled={loading}
                         className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
                     >
@@ -234,7 +267,11 @@ export default function AddExpense() {
                         disabled={loading}
                         className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        {loading ? 'Saving...' : 'Save Expense'}
+                        {loading
+                            ? 'Saving...'
+                            : isEditing
+                                ? 'Update Expense'
+                                : 'Save Expense'}
                     </button>
 
                 </div>

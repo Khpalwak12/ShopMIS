@@ -14,9 +14,7 @@ import Stock from './pages/stock/Stock'
 import Sales from './pages/sales/Sales'
 import Customers from './pages/customers/Customers'
 import Payments from './pages/payments/Payments'
-import AddPayment from './pages/payments/AddPayment'
 import Expenses from './pages/expenses/Expenses'
-import AddExpense from './pages/expenses/AddExpense'
 import Reports from './pages/reports/Reports'
 import StockReportDetail from './pages/reports/StockReportDetail'
 
@@ -77,23 +75,8 @@ function App() {
           />
 
           <Route
-            path="payments/create"
-            element={<AddPayment />}
-          />
-
-          <Route
-            path="payments/:id/edit"
-            element={<AddPayment />}
-          />
-
-          <Route
             path="expenses"
             element={<Expenses />}
-          />
-
-          <Route
-            path="expenses/create"
-            element={<AddExpense />}
           />
 
           <Route

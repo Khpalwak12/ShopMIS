@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { Pencil, Trash2 } from 'lucide-react'
 import useCrud from '../../hooks/useCrud'
+import Modal from '../../components/common/Modal'
+import AddPayment from './AddPayment'
 
 export default function Payments() {
     const {
@@ -13,6 +14,9 @@ export default function Payments() {
     } = useCrud('/payments')
 
     const [search, setSearch] = useState('')
+    const [showModal, setShowModal] = useState(false)
+    const [editingPaymentId, setEditingPaymentId] =
+        useState(null)
 
     useEffect(() => {
         fetchData()
@@ -30,6 +34,26 @@ export default function Payments() {
         }
 
         await remove(payment.id)
+    }
+
+    const openCreateModal = () => {
+        setEditingPaymentId(null)
+        setShowModal(true)
+    }
+
+    const openEditModal = (payment) => {
+        setEditingPaymentId(payment.id)
+        setShowModal(true)
+    }
+
+    const closeModal = () => {
+        setShowModal(false)
+        setEditingPaymentId(null)
+    }
+
+    const handleSaved = async () => {
+        closeModal()
+        await fetchData()
     }
 
     const filteredPayments = payments.filter((payment) => {
@@ -80,12 +104,13 @@ export default function Payments() {
                     </p>
                 </div>
 
-                <Link
-                    to="/payments/create"
+                <button
+                    type="button"
+                    onClick={openCreateModal}
                     className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
                 >
                     + Add Payment
-                </Link>
+                </button>
 
             </div>
 
@@ -195,13 +220,18 @@ export default function Payments() {
 
                                             <div className="flex justify-end gap-1">
 
-                                                <Link
-                                                    to={`/payments/${payment.id}/edit`}
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        openEditModal(
+                                                            payment
+                                                        )
+                                                    }
                                                     title="Edit Payment"
                                                     className="rounded-lg p-2 hover:bg-slate-100"
                                                 >
                                                     <Pencil size={17} />
-                                                </Link>
+                                                </button>
 
                                                 <button
                                                     type="button"
@@ -247,6 +277,29 @@ export default function Payments() {
                 </div>
 
             </div>
+
+            <Modal
+                open={showModal}
+                onClose={closeModal}
+                title={
+                    editingPaymentId
+                        ? 'Edit Payment'
+                        : 'Add Payment'
+                }
+                description={
+                    editingPaymentId
+                        ? 'Update a payment against a customer bill.'
+                        : 'Record a payment against a customer bill.'
+                }
+                disabled={saving}
+                maxWidthClass="max-w-2xl"
+            >
+                <AddPayment
+                    paymentId={editingPaymentId}
+                    onClose={closeModal}
+                    onSaved={handleSaved}
+                />
+            </Modal>
 
         </div>
     )

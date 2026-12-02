@@ -1,35 +1,58 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import api from '../../services/api'
+import { Pencil, Trash2 } from 'lucide-react'
+import useCrud from '../../hooks/useCrud'
+import Modal from '../../components/common/Modal'
+import AddExpense from './AddExpense'
 
 export default function Expenses() {
-    const [expenses, setExpenses] = useState([])
-    const [loading, setLoading] = useState(true)
+    const {
+        data: expenses,
+        loading,
+        saving,
+        fetchData,
+        remove,
+    } = useCrud('/expenses')
+
     const [search, setSearch] = useState('')
+    const [showModal, setShowModal] = useState(false)
+    const [editingExpense, setEditingExpense] = useState(null)
 
     useEffect(() => {
-        fetchExpenses()
-    }, [])
+        fetchData()
+    }, [fetchData])
 
-    const fetchExpenses = async () => {
-        try {
-            setLoading(true)
+    const handleDelete = async (expense) => {
+        const confirmed = window.confirm(
+            `Are you sure you want to delete this expense of ${Number(
+                expense.amount || 0
+            ).toLocaleString()} AFN?`
+        )
 
-            const response = await api.get('/expenses')
-
-            const data = response.data?.data
-
-            setExpenses(
-                Array.isArray(data)
-                    ? data
-                    : []
-            )
-        } catch (error) {
-            console.error('Expenses API Error:', error)
-            setExpenses([])
-        } finally {
-            setLoading(false)
+        if (!confirmed) {
+            return
         }
+
+        await remove(expense.id)
+    }
+
+    const openCreateModal = () => {
+        setEditingExpense(null)
+        setShowModal(true)
+    }
+
+    const openEditModal = (expense) => {
+        setEditingExpense(expense)
+        setShowModal(true)
+    }
+
+    const closeModal = () => {
+        setShowModal(false)
+        setEditingExpense(null)
+    }
+
+    const handleSaved = async () => {
+        closeModal()
+        await fetchData()
     }
 
     const filteredExpenses = expenses.filter((expense) => {
@@ -90,12 +113,13 @@ export default function Expenses() {
                     </p>
                 </div>
 
-                <Link
-                    to="/expenses/create"
+                <button
+                    type="button"
+                    onClick={openCreateModal}
                     className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
                 >
                     + Add Expense
-                </Link>
+                </button>
 
             </div>
 
@@ -162,6 +186,10 @@ export default function Expenses() {
                                     Description
                                 </th>
 
+                                <th className="px-5 py-3 text-right text-sm font-semibold text-slate-600">
+                                    Actions
+                                </th>
+
                             </tr>
 
                         </thead>
@@ -197,6 +225,41 @@ export default function Expenses() {
                                             {expense.description || '-'}
                                         </td>
 
+                                        <td className="px-5 py-4">
+
+                                            <div className="flex justify-end gap-1">
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        openEditModal(
+                                                            expense
+                                                        )
+                                                    }
+                                                    title="Edit Expense"
+                                                    className="rounded-lg p-2 hover:bg-slate-100"
+                                                >
+                                                    <Pencil size={17} />
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleDelete(
+                                                            expense
+                                                        )
+                                                    }
+                                                    disabled={saving}
+                                                    title="Delete Expense"
+                                                    className="rounded-lg p-2 text-red-500 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                                >
+                                                    <Trash2 size={17} />
+                                                </button>
+
+                                            </div>
+
+                                        </td>
+
                                     </tr>
 
                                 ))
@@ -206,7 +269,7 @@ export default function Expenses() {
                                 <tr>
 
                                     <td
-                                        colSpan="5"
+                                        colSpan="6"
                                         className="px-5 py-10 text-center text-sm text-slate-500"
                                     >
                                         No expenses found.
@@ -223,6 +286,32 @@ export default function Expenses() {
                 </div>
 
             </div>
+
+
+            {/* Add / Edit Expense */}
+
+            <Modal
+                open={showModal}
+                onClose={closeModal}
+                title={
+                    editingExpense
+                        ? 'Edit Expense'
+                        : 'Add Expense'
+                }
+                description={
+                    editingExpense
+                        ? 'Update a business expense.'
+                        : 'Record a new business expense.'
+                }
+                disabled={saving}
+                maxWidthClass="max-w-2xl"
+            >
+                <AddExpense
+                    expense={editingExpense}
+                    onClose={closeModal}
+                    onSaved={handleSaved}
+                />
+            </Modal>
 
         </div>
     )

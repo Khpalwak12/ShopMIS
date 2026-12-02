@@ -3,10 +3,16 @@ import { useNavigate, useParams } from 'react-router-dom'
 import api from '../../services/api'
 import useNotice from '../../hooks/useNotice'
 
-export default function AddPayment() {
+export default function AddPayment({
+    paymentId = null,
+    onClose = null,
+    onSaved = null,
+}) {
     const navigate = useNavigate()
-    const { id } = useParams()
+    const params = useParams()
+    const id = paymentId ?? params.id
     const isEditing = Boolean(id)
+    const isEmbedded = Boolean(onClose)
     const { showSuccess, showError } = useNotice()
 
     const [customers, setCustomers] = useState([])
@@ -293,7 +299,11 @@ export default function AddPayment() {
                 isEditing ? 'Payment Updated' : 'Payment Recorded'
             )
 
-            navigate('/payments')
+            if (onSaved) {
+                onSaved()
+            } else {
+                navigate('/payments')
+            }
         } catch (error) {
             console.error('Payment Save Error:', error)
 
@@ -316,28 +326,34 @@ export default function AddPayment() {
     )
 
     return (
-        <div className="max-w-3xl space-y-6">
+        <div className={isEmbedded ? '' : 'max-w-3xl space-y-6'}>
 
             {/* Header */}
 
-            <div>
-                <h1 className="text-2xl font-bold text-slate-800">
-                    {isEditing ? 'Edit Payment' : 'Add Payment'}
-                </h1>
+            {!isEmbedded && (
+                <div>
+                    <h1 className="text-2xl font-bold text-slate-800">
+                        {isEditing ? 'Edit Payment' : 'Add Payment'}
+                    </h1>
 
-                <p className="mt-1 text-sm text-slate-500">
-                    {isEditing
-                        ? 'Update a payment against a customer bill'
-                        : 'Record a payment against a customer bill'}
-                </p>
-            </div>
+                    <p className="mt-1 text-sm text-slate-500">
+                        {isEditing
+                            ? 'Update a payment against a customer bill'
+                            : 'Record a payment against a customer bill'}
+                    </p>
+                </div>
+            )}
 
 
             {/* Form */}
 
             <form
                 onSubmit={handleSubmit}
-                className="rounded-xl border bg-white p-6 shadow-sm"
+                className={
+                    isEmbedded
+                        ? 'p-6'
+                        : 'rounded-xl border bg-white p-6 shadow-sm'
+                }
             >
 
                 {error && (
@@ -527,7 +543,11 @@ export default function AddPayment() {
 
                     <button
                         type="button"
-                        onClick={() => navigate('/payments')}
+                        onClick={() =>
+                            onClose
+                                ? onClose()
+                                : navigate('/payments')
+                        }
                         disabled={loading}
                         className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                     >
