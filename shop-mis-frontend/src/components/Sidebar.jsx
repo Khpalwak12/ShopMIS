@@ -9,6 +9,7 @@ import {
     ShoppingCart,
     Users,
     CreditCard,
+    Wallet,
     Receipt,
     BarChart3,
     X,
@@ -59,6 +60,11 @@ const menuItems = [
         name: 'Payments',
         path: '/payments',
         icon: CreditCard,
+    },
+    {
+        name: 'Factory Payments',
+        path: '/factory-payments',
+        icon: Wallet,
     },
     {
         name: 'Expenses',

@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\DesignItemController;
 use App\Http\Controllers\Api\ExpenseCategoryController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\FactoryController;
+use App\Http\Controllers\Api\FactoryPaymentController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\SaleController;
 use App\Http\Controllers\Api\StockEntryController;
@@ -23,6 +24,22 @@ use Illuminate\Support\Facades\Route;
 Route::apiResource(
     'factories',
     FactoryController::class
+);
+
+Route::get(
+    'factories/{factory}/ledger',
+    [FactoryController::class, 'ledger']
+);
+
+/*
+|--------------------------------------------------------------------------
+| Factory Payment Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::apiResource(
+    'factory-payments',
+    FactoryPaymentController::class
 );
 
 /*

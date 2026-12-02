@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Expense;
+use App\Models\FactoryPayment;
 use App\Models\Payment;
 use App\Models\Sale;
 use App\Models\StockEntryItem;
@@ -50,6 +51,26 @@ class DashboardController extends Controller
          */
         $totalStock = StockEntryItem::sum(
             'remaining_quantity'
+        );
+
+        /*
+         * Factory Payables
+         */
+        $totalFactoryPurchased = (float) StockEntryItem::query()
+            ->selectRaw(
+                'COALESCE(SUM(cost_price * total_quantity), 0) as total'
+            )
+            ->value('total');
+
+        $totalFactoryPaid = FactoryPayment::sum('amount');
+
+        $totalFactoryDue = max(
+            0,
+            round(
+                (float) $totalFactoryPurchased -
+                (float) $totalFactoryPaid,
+                2
+            )
         );
 
         /*
@@ -170,6 +191,18 @@ class DashboardController extends Controller
                     'total_due' => $totalDue,
 
                     'total_expenses' => $totalExpenses,
+
+                    'total_factory_purchased' => round(
+                        $totalFactoryPurchased,
+                        2
+                    ),
+
+                    'total_factory_paid' => round(
+                        (float) $totalFactoryPaid,
+                        2
+                    ),
+
+                    'total_factory_due' => $totalFactoryDue,
 
                     'total_stock' => $totalStock,
 

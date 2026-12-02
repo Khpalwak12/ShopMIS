@@ -14,6 +14,7 @@ import Stock from './pages/stock/Stock'
 import Sales from './pages/sales/Sales'
 import Customers from './pages/customers/Customers'
 import Payments from './pages/payments/Payments'
+import FactoryPayments from './pages/factory-payments/FactoryPayments'
 import Expenses from './pages/expenses/Expenses'
 import Reports from './pages/reports/Reports'
 import StockReportDetail from './pages/reports/StockReportDetail'
@@ -72,6 +73,11 @@ function App() {
           <Route
             path="payments"
             element={<Payments />}
+          />
+
+          <Route
+            path="factory-payments"
+            element={<FactoryPayments />}
           />
 
           <Route

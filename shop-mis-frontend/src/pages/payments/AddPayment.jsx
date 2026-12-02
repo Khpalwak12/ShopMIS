@@ -393,8 +393,8 @@ export default function AddPayment({
                                     value={customer.id}
                                 >
                                     {customer.name}
-                                    {customer.phone
-                                        ? ` - ${customer.phone}`
+                                    {customer.address
+                                        ? ` - ${customer.address}`
                                         : ''}
                                 </option>
                             ))}

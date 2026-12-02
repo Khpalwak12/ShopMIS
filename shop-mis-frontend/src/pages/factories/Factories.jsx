@@ -4,10 +4,12 @@ import {
     Search,
     Pencil,
     Trash2,
+    Wallet,
     X,
 } from 'lucide-react'
 import api from '../../services/api'
 import useNotice from '../../hooks/useNotice'
+import Modal from '../../components/common/Modal'
 
 export default function Factories() {
     const [factories, setFactories] = useState([])
@@ -25,6 +27,11 @@ export default function Factories() {
         address: '',
         notes: '',
     })
+
+    const [ledgerFactory, setLedgerFactory] = useState(null)
+    const [ledger, setLedger] = useState(null)
+    const [ledgerLoading, setLedgerLoading] = useState(false)
+    const [ledgerError, setLedgerError] = useState('')
 
     const fetchFactories = async () => {
         try {
@@ -174,6 +181,46 @@ export default function Factories() {
     }
 
 
+    const openLedger = async (factory) => {
+        setLedgerFactory(factory)
+        setLedger(null)
+        setLedgerError('')
+        setLedgerLoading(true)
+
+        try {
+            const response = await api.get(
+                `/factories/${factory.id}/ledger`
+            )
+
+            setLedger(response.data?.data || null)
+        } catch (error) {
+            console.error('Factory Ledger Error:', error)
+
+            setLedgerError(
+                error.response?.data?.message ||
+                    'Failed to load factory statement.'
+            )
+        } finally {
+            setLedgerLoading(false)
+        }
+    }
+
+    const closeLedger = () => {
+        setLedgerFactory(null)
+        setLedger(null)
+        setLedgerError('')
+    }
+
+    const formatAmount = (amount) =>
+        Number(amount || 0).toLocaleString()
+
+    const formatDate = (date) => {
+        if (!date) return '-'
+
+        return new Date(date).toLocaleDateString()
+    }
+
+
     const filteredFactories = (Array.isArray(factories) ? factories : []).filter(
         (factory) => {
             const value = search.toLowerCase()
@@ -279,6 +326,18 @@ export default function Factories() {
                                         Address
                                     </th>
 
+                                    <th className="text-left px-6 py-4 text-sm font-semibold text-slate-600">
+                                        Total Purchased
+                                    </th>
+
+                                    <th className="text-left px-6 py-4 text-sm font-semibold text-slate-600">
+                                        Total Paid
+                                    </th>
+
+                                    <th className="text-left px-6 py-4 text-sm font-semibold text-slate-600">
+                                        Remaining Due
+                                    </th>
+
                                     <th className="text-right px-6 py-4 text-sm font-semibold text-slate-600">
                                         Actions
                                     </th>
@@ -313,9 +372,51 @@ export default function Factories() {
                                                 {factory.address || '-'}
                                             </td>
 
+                                            <td className="px-6 py-4 text-sm font-medium text-slate-700">
+                                                {formatAmount(
+                                                    factory.total_purchased
+                                                )}{' '}
+                                                AFN
+                                            </td>
+
+                                            <td className="px-6 py-4 text-sm font-medium text-emerald-600">
+                                                {formatAmount(
+                                                    factory.total_paid
+                                                )}{' '}
+                                                AFN
+                                            </td>
+
+                                            <td
+                                                className={`px-6 py-4 text-sm font-semibold ${
+                                                    Number(
+                                                        factory.total_due
+                                                    ) > 0
+                                                        ? 'text-red-600'
+                                                        : 'text-slate-500'
+                                                }`}
+                                            >
+                                                {formatAmount(
+                                                    factory.total_due
+                                                )}{' '}
+                                                AFN
+                                            </td>
+
                                             <td className="px-6 py-4">
 
                                                 <div className="flex justify-end gap-2">
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            openLedger(
+                                                                factory
+                                                            )
+                                                        }
+                                                        title="Factory Statement"
+                                                        className="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
+                                                    >
+                                                        <Wallet size={17} />
+                                                    </button>
 
                                                     <button
                                                         onClick={() =>
@@ -474,6 +575,298 @@ export default function Factories() {
                 </div>
 
             )}
+
+            <Modal
+                open={Boolean(ledgerFactory)}
+                onClose={closeLedger}
+                title="Factory Statement"
+                description={
+                    ledgerFactory
+                        ? `${ledgerFactory.name} — goods purchased, payments made and remaining due.`
+                        : ''
+                }
+                maxWidthClass="max-w-4xl"
+            >
+
+                {ledgerLoading && (
+                    <div className="p-6 text-sm text-slate-500">
+                        Loading statement...
+                    </div>
+                )}
+
+                {ledgerError && (
+                    <div className="m-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        {ledgerError}
+                    </div>
+                )}
+
+                {ledger && !ledgerLoading && (
+
+                    <div className="space-y-6 p-6">
+
+                        {/* Totals */}
+
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+
+                            <div className="rounded-lg bg-slate-50 p-4">
+                                <div className="text-xs text-slate-500">
+                                    Total Purchased
+                                </div>
+
+                                <div className="mt-1 text-lg font-bold text-slate-800">
+                                    {formatAmount(
+                                        ledger.factory?.total_purchased
+                                    )}{' '}
+                                    AFN
+                                </div>
+                            </div>
+
+                            <div className="rounded-lg bg-slate-50 p-4">
+                                <div className="text-xs text-slate-500">
+                                    Total Paid
+                                </div>
+
+                                <div className="mt-1 text-lg font-bold text-emerald-600">
+                                    {formatAmount(
+                                        ledger.factory?.total_paid
+                                    )}{' '}
+                                    AFN
+                                </div>
+                            </div>
+
+                            <div className="rounded-lg bg-slate-50 p-4">
+                                <div className="text-xs text-slate-500">
+                                    Remaining Due
+                                </div>
+
+                                <div className="mt-1 text-lg font-bold text-red-600">
+                                    {formatAmount(
+                                        ledger.factory?.total_due
+                                    )}{' '}
+                                    AFN
+                                </div>
+                            </div>
+
+                        </div>
+
+
+                        {/* Bills */}
+
+                        <div>
+
+                            <h4 className="mb-2 text-sm font-semibold text-slate-700">
+                                Stock Bills
+                            </h4>
+
+                            <div className="overflow-hidden rounded-lg border">
+
+                                <div className="overflow-x-auto">
+
+                                    <table className="w-full">
+
+                                        <thead className="bg-slate-50">
+
+                                            <tr>
+
+                                                <th className="px-4 py-2.5 text-left text-xs font-semibold text-slate-600">
+                                                    Bill Number
+                                                </th>
+
+                                                <th className="px-4 py-2.5 text-left text-xs font-semibold text-slate-600">
+                                                    Date
+                                                </th>
+
+                                                <th className="px-4 py-2.5 text-right text-xs font-semibold text-slate-600">
+                                                    Total
+                                                </th>
+
+                                                <th className="px-4 py-2.5 text-right text-xs font-semibold text-slate-600">
+                                                    Paid
+                                                </th>
+
+                                                <th className="px-4 py-2.5 text-right text-xs font-semibold text-slate-600">
+                                                    Due
+                                                </th>
+
+                                            </tr>
+
+                                        </thead>
+
+                                        <tbody className="divide-y">
+
+                                            {ledger.stock_entries?.length > 0 ? (
+
+                                                ledger.stock_entries.map(
+                                                    (entry) => (
+
+                                                        <tr key={entry.id}>
+
+                                                            <td className="px-4 py-2.5 text-sm text-slate-700">
+                                                                {entry.bill_number}
+                                                            </td>
+
+                                                            <td className="px-4 py-2.5 text-sm text-slate-600">
+                                                                {formatDate(
+                                                                    entry.entry_date
+                                                                )}
+                                                            </td>
+
+                                                            <td className="px-4 py-2.5 text-right text-sm text-slate-700">
+                                                                {formatAmount(
+                                                                    entry.total_amount
+                                                                )}{' '}
+                                                                AFN
+                                                            </td>
+
+                                                            <td className="px-4 py-2.5 text-right text-sm text-emerald-600">
+                                                                {formatAmount(
+                                                                    entry.paid_amount
+                                                                )}{' '}
+                                                                AFN
+                                                            </td>
+
+                                                            <td
+                                                                className={`px-4 py-2.5 text-right text-sm font-semibold ${
+                                                                    Number(
+                                                                        entry.due_amount
+                                                                    ) > 0
+                                                                        ? 'text-red-600'
+                                                                        : 'text-slate-500'
+                                                                }`}
+                                                            >
+                                                                {formatAmount(
+                                                                    entry.due_amount
+                                                                )}{' '}
+                                                                AFN
+                                                            </td>
+
+                                                        </tr>
+
+                                                    )
+                                                )
+
+                                            ) : (
+
+                                                <tr>
+                                                    <td
+                                                        colSpan="5"
+                                                        className="px-4 py-6 text-center text-sm text-slate-500"
+                                                    >
+                                                        No stock bills from this factory.
+                                                    </td>
+                                                </tr>
+
+                                            )}
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                            </div>
+
+                            <p className="mt-2 text-xs text-slate-500">
+                                Payments are applied to the oldest bills
+                                first.
+                            </p>
+
+                        </div>
+
+
+                        {/* Payments */}
+
+                        <div>
+
+                            <h4 className="mb-2 text-sm font-semibold text-slate-700">
+                                Payment History
+                            </h4>
+
+                            <div className="overflow-hidden rounded-lg border">
+
+                                <div className="overflow-x-auto">
+
+                                    <table className="w-full">
+
+                                        <thead className="bg-slate-50">
+
+                                            <tr>
+
+                                                <th className="px-4 py-2.5 text-left text-xs font-semibold text-slate-600">
+                                                    Date
+                                                </th>
+
+                                                <th className="px-4 py-2.5 text-right text-xs font-semibold text-slate-600">
+                                                    Amount
+                                                </th>
+
+                                                <th className="px-4 py-2.5 text-left text-xs font-semibold text-slate-600">
+                                                    Notes
+                                                </th>
+
+                                            </tr>
+
+                                        </thead>
+
+                                        <tbody className="divide-y">
+
+                                            {ledger.payments?.length > 0 ? (
+
+                                                ledger.payments.map(
+                                                    (payment) => (
+
+                                                        <tr key={payment.id}>
+
+                                                            <td className="px-4 py-2.5 text-sm text-slate-600">
+                                                                {formatDate(
+                                                                    payment.payment_date
+                                                                )}
+                                                            </td>
+
+                                                            <td className="px-4 py-2.5 text-right text-sm font-medium text-slate-800">
+                                                                {formatAmount(
+                                                                    payment.amount
+                                                                )}{' '}
+                                                                AFN
+                                                            </td>
+
+                                                            <td className="px-4 py-2.5 text-sm text-slate-600">
+                                                                {payment.notes || '-'}
+                                                            </td>
+
+                                                        </tr>
+
+                                                    )
+                                                )
+
+                                            ) : (
+
+                                                <tr>
+                                                    <td
+                                                        colSpan="3"
+                                                        className="px-4 py-6 text-center text-sm text-slate-500"
+                                                    >
+                                                        No payments recorded yet.
+                                                    </td>
+                                                </tr>
+
+                                            )}
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                )}
+
+            </Modal>
 
         </div>
     )

@@ -247,6 +247,23 @@ export default function Dashboard() {
                     </p>
                 </div>
 
+
+                {/* Factory Due */}
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <p className="text-sm text-slate-500">
+                        Factory Due
+                    </p>
+
+                    <h3 className="mt-2 text-2xl font-bold text-red-600">
+                        {formatNumber(summary.total_factory_due)}
+                    </h3>
+
+                    <p className="mt-2 text-xs text-slate-400">
+                        {formatNumber(summary.total_factory_paid)} paid of{' '}
+                        {formatNumber(summary.total_factory_purchased)}
+                    </p>
+                </div>
+
             </div>
 
 
