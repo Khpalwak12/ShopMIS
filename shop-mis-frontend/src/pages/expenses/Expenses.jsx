@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import useCrud from '../../hooks/useCrud'
+import useAuth from '../../hooks/useAuth'
 import Modal from '../../components/common/Modal'
 import AddExpense from './AddExpense'
 
 export default function Expenses() {
+    const { can } = useAuth()
+
     const {
         data: expenses,
         loading,
@@ -113,13 +116,15 @@ export default function Expenses() {
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={openCreateModal}
-                    className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
-                >
-                    + Add Expense
-                </button>
+                {can('expenses.create') && (
+                    <button
+                        type="button"
+                        onClick={openCreateModal}
+                        className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+                    >
+                        + Add Expense
+                    </button>
+                )}
 
             </div>
 
@@ -229,32 +234,36 @@ export default function Expenses() {
 
                                             <div className="flex justify-end gap-1">
 
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        openEditModal(
-                                                            expense
-                                                        )
-                                                    }
-                                                    title="Edit Expense"
-                                                    className="rounded-lg p-2 hover:bg-slate-100"
-                                                >
-                                                    <Pencil size={17} />
-                                                </button>
+                                                {can('expenses.update') && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            openEditModal(
+                                                                expense
+                                                            )
+                                                        }
+                                                        title="Edit Expense"
+                                                        className="rounded-lg p-2 hover:bg-slate-100"
+                                                    >
+                                                        <Pencil size={17} />
+                                                    </button>
+                                                )}
 
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        handleDelete(
-                                                            expense
-                                                        )
-                                                    }
-                                                    disabled={saving}
-                                                    title="Delete Expense"
-                                                    className="rounded-lg p-2 text-red-500 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
-                                                >
-                                                    <Trash2 size={17} />
-                                                </button>
+                                                {can('expenses.delete') && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            handleDelete(
+                                                                expense
+                                                            )
+                                                        }
+                                                        disabled={saving}
+                                                        title="Delete Expense"
+                                                        className="rounded-lg p-2 text-red-500 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                                    >
+                                                        <Trash2 size={17} />
+                                                    </button>
+                                                )}
 
                                             </div>
 

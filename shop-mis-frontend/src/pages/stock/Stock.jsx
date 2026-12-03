@@ -9,9 +9,11 @@ import {
 } from 'lucide-react'
 
 import api from '../../services/api'
+import useAuth from '../../hooks/useAuth'
 import useNotice from '../../hooks/useNotice'
 
 export default function Stock() {
+    const { can } = useAuth()
     const { showSuccess, showError } = useNotice()
 
     const [stockEntries, setStockEntries] = useState([])
@@ -447,13 +449,15 @@ export default function Stock() {
                     </p>
                 </div>
 
-                <button
-                    onClick={openCreateModal}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800"
-                >
-                    <Plus size={18} />
-                    Add Stock
-                </button>
+                {can('stock.create') && (
+                    <button
+                        onClick={openCreateModal}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800"
+                    >
+                        <Plus size={18} />
+                        Add Stock
+                    </button>
+                )}
 
             </div>
 
@@ -603,23 +607,27 @@ export default function Stock() {
                                                         <Eye size={17} />
                                                     </button>
 
-                                                    <button
-                                                        onClick={() =>
-                                                            openEditModal(entry)
-                                                        }
-                                                        className="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
-                                                    >
-                                                        <Pencil size={17} />
-                                                    </button>
+                                                    {can('stock.update') && (
+                                                        <button
+                                                            onClick={() =>
+                                                                openEditModal(entry)
+                                                            }
+                                                            className="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
+                                                        >
+                                                            <Pencil size={17} />
+                                                        </button>
+                                                    )}
 
-                                                    <button
-                                                        onClick={() =>
-                                                            handleDelete(entry.id)
-                                                        }
-                                                        className="p-2 rounded-lg hover:bg-red-50 text-red-600"
-                                                    >
-                                                        <Trash2 size={17} />
-                                                    </button>
+                                                    {can('stock.delete') && (
+                                                        <button
+                                                            onClick={() =>
+                                                                handleDelete(entry.id)
+                                                            }
+                                                            className="p-2 rounded-lg hover:bg-red-50 text-red-600"
+                                                        >
+                                                            <Trash2 size={17} />
+                                                        </button>
+                                                    )}
 
                                                 </div>
 

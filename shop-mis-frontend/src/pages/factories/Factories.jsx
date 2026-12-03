@@ -8,10 +8,12 @@ import {
     X,
 } from 'lucide-react'
 import api from '../../services/api'
+import useAuth from '../../hooks/useAuth'
 import useNotice from '../../hooks/useNotice'
 import Modal from '../../components/common/Modal'
 
 export default function Factories() {
+    const { can } = useAuth()
     const [factories, setFactories] = useState([])
     const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState('')
@@ -250,14 +252,16 @@ export default function Factories() {
                     </p>
                 </div>
 
-                <button
-                    onClick={openCreateModal}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition"
-                >
-                    <Plus size={18} />
+                {can('factories.create') && (
+                    <button
+                        onClick={openCreateModal}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition"
+                    >
+                        <Plus size={18} />
 
-                    Add Factory
-                </button>
+                        Add Factory
+                    </button>
+                )}
 
             </div>
 
@@ -418,23 +422,27 @@ export default function Factories() {
                                                         <Wallet size={17} />
                                                     </button>
 
-                                                    <button
-                                                        onClick={() =>
-                                                            openEditModal(factory)
-                                                        }
-                                                        className="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
-                                                    >
-                                                        <Pencil size={17} />
-                                                    </button>
+                                                    {can('factories.update') && (
+                                                        <button
+                                                            onClick={() =>
+                                                                openEditModal(factory)
+                                                            }
+                                                            className="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
+                                                        >
+                                                            <Pencil size={17} />
+                                                        </button>
+                                                    )}
 
-                                                    <button
-                                                        onClick={() =>
-                                                            handleDelete(factory.id)
-                                                        }
-                                                        className="p-2 rounded-lg hover:bg-red-50 text-red-600"
-                                                    >
-                                                        <Trash2 size={17} />
-                                                    </button>
+                                                    {can('factories.delete') && (
+                                                        <button
+                                                            onClick={() =>
+                                                                handleDelete(factory.id)
+                                                            }
+                                                            className="p-2 rounded-lg hover:bg-red-50 text-red-600"
+                                                        >
+                                                            <Trash2 size={17} />
+                                                        </button>
+                                                    )}
 
                                                 </div>
 

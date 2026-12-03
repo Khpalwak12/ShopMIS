@@ -12,73 +12,102 @@ import {
     Wallet,
     Receipt,
     BarChart3,
+    ShieldCheck,
     X,
 } from 'lucide-react'
+
+import useAuth from '../hooks/useAuth'
 
 const menuItems = [
     {
         name: 'Dashboard',
         path: '/',
         icon: LayoutDashboard,
+        permission: 'dashboard.view',
     },
     {
         name: 'Factories',
         path: '/factories',
         icon: Factory,
+        permission: 'factories.view',
     },
     {
         name: 'Designs Type',
         path: '/designs',
         icon: Shirt,
+        permission: 'designs.view',
     },
     {
         name: 'Designs',
         path: '/design-items',
         icon: Layers,
+        permission: 'design-items.view',
     },
     {
         name: 'Colors',
         path: '/colors',
         icon: Palette,
+        permission: 'colors.view',
     },
     {
         name: 'Stock',
         path: '/stock',
         icon: Package,
+        permission: 'stock.view',
     },
     {
         name: 'Sales',
         path: '/sales',
         icon: ShoppingCart,
+        permission: 'sales.view',
     },
     {
         name: 'Customers',
         path: '/customers',
         icon: Users,
+        permission: 'customers.view',
     },
     {
         name: 'Payments',
         path: '/payments',
         icon: CreditCard,
+        permission: 'payments.view',
     },
     {
         name: 'Factory Payments',
         path: '/factory-payments',
         icon: Wallet,
+        permission: 'factory-payments.view',
     },
     {
         name: 'Expenses',
         path: '/expenses',
         icon: Receipt,
+        permission: 'expenses.view',
     },
     {
         name: 'Reports',
         path: '/reports',
         icon: BarChart3,
+        permission: 'reports.view',
+    },
+    {
+        name: 'Users & Roles',
+        path: '/users',
+        icon: ShieldCheck,
+        permissions: ['users.view', 'roles.view'],
     },
 ]
 
 export default function Sidebar({ open, setOpen }) {
+    const { can } = useAuth()
+
+    const visibleItems = menuItems.filter((item) => {
+        const required = item.permissions || [item.permission]
+
+        return required.some((permission) => can(permission))
+    })
+
     return (
         <>
             {open && (
@@ -123,9 +152,9 @@ export default function Sidebar({ open, setOpen }) {
 
                 </div>
 
-                <nav className="p-4 space-y-1">
+                <nav className="h-[calc(100vh-4rem)] space-y-1 overflow-y-auto p-4">
 
-                    {menuItems.map((item) => {
+                    {visibleItems.map((item) => {
 
                         const Icon = item.icon
 

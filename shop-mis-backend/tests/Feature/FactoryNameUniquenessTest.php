@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Factory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\AuthenticatesApi;
 use Tests\TestCase;
 
 class FactoryNameUniquenessTest extends TestCase
 {
+    use AuthenticatesApi;
     use RefreshDatabase;
 
     private const DUPLICATE_NAME_MESSAGE = 'په یو نوم دوه Factories نشی زخیره کولای.';

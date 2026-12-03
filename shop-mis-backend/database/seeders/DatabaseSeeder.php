@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,11 +16,25 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(PermissionSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $adminRole = Role::query()
+            ->where('name', 'Administrator')
+            ->firstOrFail();
+
+        $admin = User::query()->firstOrCreate(
+            ['username' => 'admin'],
+            [
+                'name' => 'Administrator',
+                'email' => 'admin@shop.local',
+                'password' => 'admin123',
+                'role_id' => $adminRole->id,
+                'is_active' => true,
+            ]
+        );
+
+        if (! $admin->role_id) {
+            $admin->update(['role_id' => $adminRole->id]);
+        }
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ColorController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\DashboardController;
@@ -10,177 +11,244 @@ use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\FactoryController;
 use App\Http\Controllers\Api\FactoryPaymentController;
 use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\PermissionController;
+use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\SaleController;
 use App\Http\Controllers\Api\StockEntryController;
 use App\Http\Controllers\Api\StockReportController;
+use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Factory Routes
+| Authentication Routes
 |--------------------------------------------------------------------------
 */
 
-Route::apiResource(
-    'factories',
-    FactoryController::class
-);
+Route::post(
+    'auth/login',
+    [AuthController::class, 'login']
+)->middleware('throttle:10,1');
 
-Route::get(
-    'factories/{factory}/ledger',
-    [FactoryController::class, 'ledger']
-);
+Route::middleware('auth:sanctum')->group(function () {
 
-/*
-|--------------------------------------------------------------------------
-| Factory Payment Routes
-|--------------------------------------------------------------------------
-*/
+    Route::get(
+        'auth/me',
+        [AuthController::class, 'me']
+    );
 
-Route::apiResource(
-    'factory-payments',
-    FactoryPaymentController::class
-);
+    Route::post(
+        'auth/logout',
+        [AuthController::class, 'logout']
+    );
 
-/*
-|--------------------------------------------------------------------------
-| Color Routes
-|--------------------------------------------------------------------------
-*/
+    /*
+    |--------------------------------------------------------------------------
+    | Protected Routes
+    |--------------------------------------------------------------------------
+    */
 
-Route::apiResource(
-    'colors',
-    ColorController::class
-);
+    Route::middleware('permission')->group(function () {
 
-/*
-|--------------------------------------------------------------------------
-| Design Routes
-|--------------------------------------------------------------------------
-*/
+        /*
+        |--------------------------------------------------------------------------
+        | Factory Routes
+        |--------------------------------------------------------------------------
+        */
 
-Route::apiResource(
-    'designs',
-    DesignController::class
-);
+        Route::apiResource(
+            'factories',
+            FactoryController::class
+        );
 
-/*
-|--------------------------------------------------------------------------
-| Design Item Routes
-|--------------------------------------------------------------------------
-*/
+        Route::get(
+            'factories/{factory}/ledger',
+            [FactoryController::class, 'ledger']
+        );
 
-Route::apiResource(
-    'design-items',
-    DesignItemController::class
-);
+        /*
+        |--------------------------------------------------------------------------
+        | Factory Payment Routes
+        |--------------------------------------------------------------------------
+        */
 
-/*
-|--------------------------------------------------------------------------
-| Customer Routes
-|--------------------------------------------------------------------------
-*/
+        Route::apiResource(
+            'factory-payments',
+            FactoryPaymentController::class
+        );
 
-Route::apiResource(
-    'customers',
-    CustomerController::class
-);
+        /*
+        |--------------------------------------------------------------------------
+        | Color Routes
+        |--------------------------------------------------------------------------
+        */
 
-/*
-|--------------------------------------------------------------------------
-| Stock Entry Routes
-|--------------------------------------------------------------------------
-*/
+        Route::apiResource(
+            'colors',
+            ColorController::class
+        );
 
-Route::apiResource(
-    'stock-entries',
-    StockEntryController::class
-);
+        /*
+        |--------------------------------------------------------------------------
+        | Design Routes
+        |--------------------------------------------------------------------------
+        */
 
-/*
-|--------------------------------------------------------------------------
-| Sales Routes
-|--------------------------------------------------------------------------
-*/
+        Route::apiResource(
+            'designs',
+            DesignController::class
+        );
 
-Route::apiResource(
-    'sales',
-    SaleController::class
-)->only([
-    'index',
-    'store',
-    'show',
-    'update',
-    'destroy',
-]);
+        /*
+        |--------------------------------------------------------------------------
+        | Design Item Routes
+        |--------------------------------------------------------------------------
+        */
 
-/*
-|--------------------------------------------------------------------------
-| Payment Routes
-|--------------------------------------------------------------------------
-*/
+        Route::apiResource(
+            'design-items',
+            DesignItemController::class
+        );
 
-Route::apiResource(
-    'payments',
-    PaymentController::class
-)->only([
-    'index',
-    'store',
-    'show',
-    'update',
-    'destroy',
-]);
+        /*
+        |--------------------------------------------------------------------------
+        | Customer Routes
+        |--------------------------------------------------------------------------
+        */
 
-/*
-|--------------------------------------------------------------------------
-| Expense Category Routes
-|--------------------------------------------------------------------------
-*/
+        Route::apiResource(
+            'customers',
+            CustomerController::class
+        );
 
-Route::apiResource(
-    'expense-categories',
-    ExpenseCategoryController::class
-);
+        /*
+        |--------------------------------------------------------------------------
+        | Stock Entry Routes
+        |--------------------------------------------------------------------------
+        */
 
-/*
-|--------------------------------------------------------------------------
-| Expense Routes
-|--------------------------------------------------------------------------
-*/
+        Route::apiResource(
+            'stock-entries',
+            StockEntryController::class
+        );
 
-Route::apiResource(
-    'expenses',
-    ExpenseController::class
-);
+        /*
+        |--------------------------------------------------------------------------
+        | Sales Routes
+        |--------------------------------------------------------------------------
+        */
 
-/*
-|--------------------------------------------------------------------------
-| Dashboard Route
-|--------------------------------------------------------------------------
-*/
+        Route::apiResource(
+            'sales',
+            SaleController::class
+        )->only([
+            'index',
+            'store',
+            'show',
+            'update',
+            'destroy',
+        ]);
 
-Route::get(
-    'dashboard',
-    [DashboardController::class, 'index']
-);
+        /*
+        |--------------------------------------------------------------------------
+        | Payment Routes
+        |--------------------------------------------------------------------------
+        */
 
-/*
-|--------------------------------------------------------------------------
-| Stock Report Routes
-|--------------------------------------------------------------------------
-*/
+        Route::apiResource(
+            'payments',
+            PaymentController::class
+        )->only([
+            'index',
+            'store',
+            'show',
+            'update',
+            'destroy',
+        ]);
 
-Route::get(
-    'reports/stock',
-    [StockReportController::class, 'index']
-);
+        /*
+        |--------------------------------------------------------------------------
+        | Expense Category Routes
+        |--------------------------------------------------------------------------
+        */
 
-Route::get(
-    'reports/stock/pdf',
-    [StockReportController::class, 'exportPdf']
-);
+        Route::apiResource(
+            'expense-categories',
+            ExpenseCategoryController::class
+        );
 
-Route::get(
-    'reports/stock/design/{design}',
-    [StockReportController::class, 'design']
-);
+        /*
+        |--------------------------------------------------------------------------
+        | Expense Routes
+        |--------------------------------------------------------------------------
+        */
+
+        Route::apiResource(
+            'expenses',
+            ExpenseController::class
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | User & Role Routes
+        |--------------------------------------------------------------------------
+        */
+
+        Route::apiResource(
+            'users',
+            UserController::class
+        )->only([
+            'index',
+            'store',
+            'update',
+            'destroy',
+        ]);
+
+        Route::apiResource(
+            'roles',
+            RoleController::class
+        )->only([
+            'index',
+            'store',
+            'update',
+            'destroy',
+        ]);
+
+        Route::get(
+            'permissions',
+            [PermissionController::class, 'index']
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Dashboard Route
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            'dashboard',
+            [DashboardController::class, 'index']
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Stock Report Routes
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            'reports/stock',
+            [StockReportController::class, 'index']
+        );
+
+        Route::get(
+            'reports/stock/pdf',
+            [StockReportController::class, 'exportPdf']
+        );
+
+        Route::get(
+            'reports/stock/design/{design}',
+            [StockReportController::class, 'design']
+        );
+    });
+});

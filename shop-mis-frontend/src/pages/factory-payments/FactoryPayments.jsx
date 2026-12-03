@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Pencil, Trash2 } from 'lucide-react'
 import useCrud from '../../hooks/useCrud'
+import useAuth from '../../hooks/useAuth'
 import Modal from '../../components/common/Modal'
 import AddFactoryPayment from './AddFactoryPayment'
 
 export default function FactoryPayments() {
+    const { can } = useAuth()
     const [searchParams, setSearchParams] = useSearchParams()
 
     const {
@@ -162,13 +164,15 @@ export default function FactoryPayments() {
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={openCreateModal}
-                    className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
-                >
-                    + Add Factory Payment
-                </button>
+                {can('factory-payments.create') && (
+                    <button
+                        type="button"
+                        onClick={openCreateModal}
+                        className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
+                    >
+                        + Add Factory Payment
+                    </button>
+                )}
 
             </div>
 
@@ -333,28 +337,32 @@ export default function FactoryPayments() {
 
                                             <div className="flex justify-end gap-1">
 
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        openEditModal(payment)
-                                                    }
-                                                    title="Edit Payment"
-                                                    className="rounded-lg p-2 hover:bg-slate-100"
-                                                >
-                                                    <Pencil size={17} />
-                                                </button>
+                                                {can('factory-payments.update') && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            openEditModal(payment)
+                                                        }
+                                                        title="Edit Payment"
+                                                        className="rounded-lg p-2 hover:bg-slate-100"
+                                                    >
+                                                        <Pencil size={17} />
+                                                    </button>
+                                                )}
 
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        handleDelete(payment)
-                                                    }
-                                                    disabled={saving}
-                                                    title="Delete Payment"
-                                                    className="rounded-lg p-2 text-red-500 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
-                                                >
-                                                    <Trash2 size={17} />
-                                                </button>
+                                                {can('factory-payments.delete') && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            handleDelete(payment)
+                                                        }
+                                                        disabled={saving}
+                                                        title="Delete Payment"
+                                                        className="rounded-lg p-2 text-red-500 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                                    >
+                                                        <Trash2 size={17} />
+                                                    </button>
+                                                )}
 
                                             </div>
 

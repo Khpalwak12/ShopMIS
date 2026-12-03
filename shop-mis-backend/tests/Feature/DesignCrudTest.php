@@ -3,10 +3,12 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\AuthenticatesApi;
 use Tests\TestCase;
 
 class DesignCrudTest extends TestCase
 {
+    use AuthenticatesApi;
     use RefreshDatabase;
 
     public function test_creates_a_design_with_only_name_and_notes(): void

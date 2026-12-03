@@ -5,10 +5,12 @@ namespace Tests\Feature;
 use App\Models\Customer;
 use App\Models\Sale;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\AuthenticatesApi;
 use Tests\TestCase;
 
 class CustomerCrudTest extends TestCase
 {
+    use AuthenticatesApi;
     use RefreshDatabase;
 
     public function test_updates_a_customer(): void

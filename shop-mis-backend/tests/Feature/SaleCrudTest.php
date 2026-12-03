@@ -8,10 +8,12 @@ use App\Models\DesignItem;
 use App\Models\Factory;
 use App\Models\StockEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\AuthenticatesApi;
 use Tests\TestCase;
 
 class SaleCrudTest extends TestCase
 {
+    use AuthenticatesApi;
     use RefreshDatabase;
 
     public function test_sale_uses_designs_and_reduces_stock(): void

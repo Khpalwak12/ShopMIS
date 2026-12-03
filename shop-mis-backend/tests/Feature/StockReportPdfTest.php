@@ -7,10 +7,12 @@ use App\Models\DesignItem;
 use App\Models\Factory;
 use App\Models\StockEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\AuthenticatesApi;
 use Tests\TestCase;
 
 class StockReportPdfTest extends TestCase
 {
+    use AuthenticatesApi;
     use RefreshDatabase;
 
     public function test_stock_report_can_be_exported_as_pdf(): void

@@ -8,9 +8,11 @@ import {
 } from 'lucide-react'
 
 import api from '../../services/api'
+import useAuth from '../../hooks/useAuth'
 import useNotice from '../../hooks/useNotice'
 
 export default function Colors() {
+    const { can } = useAuth()
     const { showSuccess, showError } = useNotice()
 
     const [colors, setColors] = useState([])
@@ -143,14 +145,16 @@ export default function Colors() {
                     </p>
                 </div>
 
-                <button
-                    onClick={openCreateModal}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800"
-                >
-                    <Plus size={18} />
+                {can('colors.create') && (
+                    <button
+                        onClick={openCreateModal}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800"
+                    >
+                        <Plus size={18} />
 
-                    Add Color
-                </button>
+                        Add Color
+                    </button>
+                )}
 
             </div>
 
@@ -243,23 +247,27 @@ export default function Colors() {
 
                                                 <div className="flex justify-end gap-2">
 
-                                                    <button
-                                                        onClick={() =>
-                                                            openEditModal(color)
-                                                        }
-                                                        className="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
-                                                    >
-                                                        <Pencil size={17} />
-                                                    </button>
+                                                    {can('colors.update') && (
+                                                        <button
+                                                            onClick={() =>
+                                                                openEditModal(color)
+                                                            }
+                                                            className="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
+                                                        >
+                                                            <Pencil size={17} />
+                                                        </button>
+                                                    )}
 
-                                                    <button
-                                                        onClick={() =>
-                                                            handleDelete(color.id)
-                                                        }
-                                                        className="p-2 rounded-lg hover:bg-red-50 text-red-600"
-                                                    >
-                                                        <Trash2 size={17} />
-                                                    </button>
+                                                    {can('colors.delete') && (
+                                                        <button
+                                                            onClick={() =>
+                                                                handleDelete(color.id)
+                                                            }
+                                                            className="p-2 rounded-lg hover:bg-red-50 text-red-600"
+                                                        >
+                                                            <Trash2 size={17} />
+                                                        </button>
+                                                    )}
 
                                                 </div>
 

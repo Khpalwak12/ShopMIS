@@ -6,12 +6,16 @@ import {
     Pencil,
     X,
     Trash2,
+    Printer,
 } from 'lucide-react'
 
 import api from '../../services/api'
+import useAuth from '../../hooks/useAuth'
 import useNotice from '../../hooks/useNotice'
+import SaleInvoice from './SaleInvoice'
 
 export default function Sales() {
+    const { can } = useAuth()
     const { showSuccess, showError } = useNotice()
 
     const [sales, setSales] = useState([])
@@ -28,6 +32,10 @@ export default function Sales() {
 
     const [selectedSale, setSelectedSale] = useState(null)
     const [editingSale, setEditingSale] = useState(null)
+
+    const [billPrompt, setBillPrompt] = useState(null)
+    const [invoiceSale, setInvoiceSale] = useState(null)
+    const [autoPrint, setAutoPrint] = useState(false)
 
     const [form, setForm] = useState({
         customer_id: '',
@@ -143,6 +151,18 @@ export default function Sales() {
         setShowModal(false)
 
         setEditingSale(null)
+
+    }
+
+
+    const openInvoice = (
+        sale,
+        shouldAutoPrint = false
+    ) => {
+
+        setInvoiceSale(sale)
+
+        setAutoPrint(shouldAutoPrint)
 
     }
 
@@ -809,15 +829,25 @@ export default function Sales() {
 
             fetchData()
 
-            showSuccess(
-                response.data?.message ||
-                    (isEditing
-                        ? 'Sale updated successfully.'
-                        : 'Sale created successfully.'),
-                isEditing
-                    ? 'Sale Updated'
-                    : 'Sale Created'
-            )
+            /*
+             * When a new sale is saved, ask whether the bill
+             * should be printed for the customer.
+             */
+
+            if (!isEditing && response.data?.data) {
+
+                setBillPrompt(response.data.data)
+
+            } else {
+
+                showSuccess(
+                    response.data?.message ||
+                        'Sale updated successfully.',
+                    'Sale Updated'
+                )
+
+            }
+
         } catch (error) {
             console.error(error)
 
@@ -908,16 +938,18 @@ export default function Sales() {
                 </div>
 
 
-                <button
-                    onClick={openCreateModal}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800"
-                >
+                {can('sales.create') && (
+                    <button
+                        onClick={openCreateModal}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800"
+                    >
 
-                    <Plus size={18} />
+                        <Plus size={18} />
 
-                    New Sale
+                        New Sale
 
-                </button>
+                    </button>
+                )}
 
             </div>
 
@@ -1081,6 +1113,20 @@ export default function Sales() {
                                                 <div className="flex justify-end gap-1">
 
                                                     <button
+                                                        onClick={() =>
+                                                            openInvoice(
+                                                                sale
+                                                            )
+                                                        }
+                                                        title="Print Bill"
+                                                        className="p-2 hover:bg-slate-100 rounded-lg"
+                                                    >
+
+                                                        <Printer size={17} />
+
+                                                    </button>
+
+                                                    <button
                                                         onClick={() => {
 
                                                             setSelectedSale(
@@ -1100,33 +1146,37 @@ export default function Sales() {
 
                                                     </button>
 
-                                                    <button
-                                                        onClick={() =>
-                                                            openEditModal(
-                                                                sale
-                                                            )
-                                                        }
-                                                        title="Edit Sale"
-                                                        className="p-2 hover:bg-slate-100 rounded-lg"
-                                                    >
+                                                    {can('sales.update') && (
+                                                        <button
+                                                            onClick={() =>
+                                                                openEditModal(
+                                                                    sale
+                                                                )
+                                                            }
+                                                            title="Edit Sale"
+                                                            className="p-2 hover:bg-slate-100 rounded-lg"
+                                                        >
 
-                                                        <Pencil size={17} />
+                                                            <Pencil size={17} />
 
-                                                    </button>
+                                                        </button>
+                                                    )}
 
-                                                    <button
-                                                        onClick={() =>
-                                                            handleDelete(
-                                                                sale
-                                                            )
-                                                        }
-                                                        title="Delete Sale"
-                                                        className="p-2 hover:bg-red-50 text-red-500 rounded-lg"
-                                                    >
+                                                    {can('sales.delete') && (
+                                                        <button
+                                                            onClick={() =>
+                                                                handleDelete(
+                                                                    sale
+                                                                )
+                                                            }
+                                                            title="Delete Sale"
+                                                            className="p-2 hover:bg-red-50 text-red-500 rounded-lg"
+                                                        >
 
-                                                        <Trash2 size={17} />
+                                                            <Trash2 size={17} />
 
-                                                    </button>
+                                                        </button>
+                                                    )}
 
                                                 </div>
 
@@ -1937,6 +1987,89 @@ export default function Sales() {
             )}
 
 
+            {/* Print Bill Prompt */}
+
+            {billPrompt && (
+
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+
+                    <div
+                        className="absolute inset-0 bg-black/40"
+                        onClick={() =>
+                            setBillPrompt(null)
+                        }
+                    />
+
+
+                    <div className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+
+                        <div className="flex items-start gap-4">
+
+                            <div className="rounded-full bg-emerald-50 p-3 text-emerald-600">
+                                <Printer size={22} />
+                            </div>
+
+
+                            <div>
+                                <h3 className="text-lg font-semibold text-slate-800">
+                                    Sale Saved Successfully
+                                </h3>
+
+                                <p className="mt-1 text-sm text-slate-500">
+                                    Bill{' '}
+                                    <span className="font-semibold text-slate-700">
+                                        {billPrompt.invoice_number}
+                                    </span>{' '}
+                                    was saved. Do you want to print
+                                    the bill for the customer?
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <div className="mt-6 flex justify-end gap-3">
+
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setBillPrompt(null)
+                                }
+                                className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                            >
+                                No, Don't Print
+                            </button>
+
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    const saleToPrint =
+                                        billPrompt
+
+                                    setBillPrompt(null)
+
+                                    openInvoice(
+                                        saleToPrint,
+                                        true
+                                    )
+                                }}
+                                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
+                            >
+                                <Printer size={16} />
+
+                                Yes, Print Bill
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            )}
+
+
             {/* Details */}
 
             {showDetails &&
@@ -1994,6 +2127,26 @@ export default function Sales() {
 
 
                             <div className="p-6 space-y-5">
+
+
+                                <div className="flex justify-end no-print">
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            openInvoice(
+                                                selectedSale,
+                                                true
+                                            )
+                                        }
+                                        className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800"
+                                    >
+                                        <Printer size={16} />
+
+                                        Print Bill
+                                    </button>
+
+                                </div>
 
 
                                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -2164,6 +2317,22 @@ export default function Sales() {
                     </div>
 
                 )}
+
+
+            {/* Printable Bill */}
+
+            {invoiceSale && (
+
+                <SaleInvoice
+                    sale={invoiceSale}
+                    autoPrint={autoPrint}
+                    onClose={() => {
+                        setInvoiceSale(null)
+                        setAutoPrint(false)
+                    }}
+                />
+
+            )}
 
         </div>
 

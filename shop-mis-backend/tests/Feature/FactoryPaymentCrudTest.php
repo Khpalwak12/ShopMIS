@@ -7,10 +7,12 @@ use App\Models\FactoryPayment;
 use App\Models\StockEntry;
 use App\Models\StockEntryItem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\AuthenticatesApi;
 use Tests\TestCase;
 
 class FactoryPaymentCrudTest extends TestCase
 {
+    use AuthenticatesApi;
     use RefreshDatabase;
 
     public function test_factory_totals_show_purchased_paid_and_due(): void

@@ -5,10 +5,12 @@ namespace Tests\Feature;
 use App\Models\Factory;
 use App\Models\StockEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\AuthenticatesApi;
 use Tests\TestCase;
 
 class FactoryDeletionTest extends TestCase
 {
+    use AuthenticatesApi;
     use RefreshDatabase;
 
     public function test_deletes_factory_and_returns_success_message(): void

@@ -8,9 +8,11 @@ import {
 } from 'lucide-react'
 
 import api from '../../services/api'
+import useAuth from '../../hooks/useAuth'
 import useNotice from '../../hooks/useNotice'
 
 export default function Designs() {
+    const { can } = useAuth()
     const { showSuccess, showError } = useNotice()
 
     const [designs, setDesigns] = useState([])
@@ -162,13 +164,15 @@ export default function Designs() {
                     </p>
                 </div>
 
-                <button
-                    onClick={openCreateModal}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition"
-                >
-                    <Plus size={18} />
-                    Add Designs Type
-                </button>
+                {can('designs.create') && (
+                    <button
+                        onClick={openCreateModal}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition"
+                    >
+                        <Plus size={18} />
+                        Add Designs Type
+                    </button>
+                )}
 
             </div>
 
@@ -267,27 +271,31 @@ export default function Designs() {
 
                                                 <div className="flex justify-end gap-2">
 
-                                                    <button
-                                                        onClick={() =>
-                                                            openEditModal(
-                                                                design
-                                                            )
-                                                        }
-                                                        className="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
-                                                    >
-                                                        <Pencil size={17} />
-                                                    </button>
+                                                    {can('designs.update') && (
+                                                        <button
+                                                            onClick={() =>
+                                                                openEditModal(
+                                                                    design
+                                                                )
+                                                            }
+                                                            className="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
+                                                        >
+                                                            <Pencil size={17} />
+                                                        </button>
+                                                    )}
 
-                                                    <button
-                                                        onClick={() =>
-                                                            handleDelete(
-                                                                design.id
-                                                            )
-                                                        }
-                                                        className="p-2 rounded-lg hover:bg-red-50 text-red-600"
-                                                    >
-                                                        <Trash2 size={17} />
-                                                    </button>
+                                                    {can('designs.delete') && (
+                                                        <button
+                                                            onClick={() =>
+                                                                handleDelete(
+                                                                    design.id
+                                                                )
+                                                            }
+                                                            className="p-2 rounded-lg hover:bg-red-50 text-red-600"
+                                                        >
+                                                            <Trash2 size={17} />
+                                                        </button>
+                                                    )}
 
                                                 </div>
 

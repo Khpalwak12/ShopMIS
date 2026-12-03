@@ -7,10 +7,12 @@ use App\Models\Design;
 use App\Models\DesignItem;
 use App\Models\Factory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\AuthenticatesApi;
 use Tests\TestCase;
 
 class StockEntryCrudTest extends TestCase
 {
+    use AuthenticatesApi;
     use RefreshDatabase;
 
     public function test_creates_a_stock_entry_with_designs_type_and_designs(): void

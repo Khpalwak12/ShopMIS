@@ -455,6 +455,7 @@ import { Pencil, Trash2 } from 'lucide-react'
 
 import useCrud from '../../hooks/useCrud'
 import useForm from '../../hooks/useForm'
+import useAuth from '../../hooks/useAuth'
 
 import Modal from '../../components/common/Modal'
 import FormInput from '../../components/common/FormInput'
@@ -469,6 +470,8 @@ const initialForm = {
 }
 
 export default function Customers() {
+    const { can } = useAuth()
+
     const {
         data: customers,
         loading,
@@ -584,9 +587,11 @@ export default function Customers() {
                     </p>
                 </div>
 
-                <Button onClick={openAddModal}>
-                    + Add Customer
-                </Button>
+                {can('customers.create') && (
+                    <Button onClick={openAddModal}>
+                        + Add Customer
+                    </Button>
+                )}
             </div>
 
             {/* Error */}
@@ -629,13 +634,15 @@ export default function Customers() {
                             No customers found.
                         </p>
 
-                        <button
-                            type="button"
-                            onClick={openAddModal}
-                            className="mt-3 text-sm font-medium text-slate-800 hover:underline"
-                        >
-                            Add your first customer
-                        </button>
+                        {can('customers.create') && (
+                            <button
+                                type="button"
+                                onClick={openAddModal}
+                                className="mt-3 text-sm font-medium text-slate-800 hover:underline"
+                            >
+                                Add your first customer
+                            </button>
+                        )}
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
@@ -713,31 +720,35 @@ export default function Customers() {
 
                                         <td className="px-5 py-4">
                                             <div className="flex justify-end gap-1">
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        openEditModal(
-                                                            customer
-                                                        )
-                                                    }
-                                                    title="Edit Customer"
-                                                    className="p-2 hover:bg-slate-100 rounded-lg"
-                                                >
-                                                    <Pencil size={17} />
-                                                </button>
+                                                {can('customers.update') && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            openEditModal(
+                                                                customer
+                                                            )
+                                                        }
+                                                        title="Edit Customer"
+                                                        className="p-2 hover:bg-slate-100 rounded-lg"
+                                                    >
+                                                        <Pencil size={17} />
+                                                    </button>
+                                                )}
 
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        handleDelete(
-                                                            customer
-                                                        )
-                                                    }
-                                                    title="Delete Customer"
-                                                    className="p-2 hover:bg-red-50 text-red-500 rounded-lg"
-                                                >
-                                                    <Trash2 size={17} />
-                                                </button>
+                                                {can('customers.delete') && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            handleDelete(
+                                                                customer
+                                                            )
+                                                        }
+                                                        title="Delete Customer"
+                                                        className="p-2 hover:bg-red-50 text-red-500 rounded-lg"
+                                                    >
+                                                        <Trash2 size={17} />
+                                                    </button>
+                                                )}
                                             </div>
                                         </td>
                                     </tr>

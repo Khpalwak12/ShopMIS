@@ -5,10 +5,12 @@ namespace Tests\Feature;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\AuthenticatesApi;
 use Tests\TestCase;
 
 class ExpenseCrudTest extends TestCase
 {
+    use AuthenticatesApi;
     use RefreshDatabase;
 
     public function test_creates_an_expense_with_its_category(): void

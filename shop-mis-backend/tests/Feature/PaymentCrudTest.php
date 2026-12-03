@@ -6,10 +6,12 @@ use App\Models\Customer;
 use App\Models\Payment;
 use App\Models\Sale;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\AuthenticatesApi;
 use Tests\TestCase;
 
 class PaymentCrudTest extends TestCase
 {
+    use AuthenticatesApi;
     use RefreshDatabase;
 
     public function test_recording_a_payment_updates_the_sale_totals(): void
