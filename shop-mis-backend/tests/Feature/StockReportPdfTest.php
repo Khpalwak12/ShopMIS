@@ -33,6 +33,36 @@ class StockReportPdfTest extends TestCase
         $this->assertStringStartsWith('%PDF', $response->getContent());
     }
 
+    public function test_stock_report_pdf_lists_design_type_before_design(): void
+    {
+        $html = view('reports.stock-report-pdf', [
+            'reports' => [
+                [
+                    'id' => 1,
+                    'design_type_name' => 'Test Type',
+                    'name' => 'Test Design',
+                    'total_stock' => 10,
+                    'sold_quantity' => 4,
+                    'remaining_stock' => 6,
+                ],
+            ],
+            'summary' => [
+                'total_stock' => 10,
+                'sold_quantity' => 4,
+                'remaining_stock' => 6,
+            ],
+            'factoryName' => null,
+            'search' => null,
+            'generatedAt' => '2026-01-01 00:00',
+        ])->render();
+
+        $this->assertStringContainsString('Test Type', $html);
+        $this->assertLessThan(
+            strpos($html, '<th>Designs</th>'),
+            strpos($html, '<th>Design Type</th>')
+        );
+    }
+
     public function test_stock_report_filters_by_factory_and_omits_removed_design_fields(): void
     {
         $factory = Factory::create(['name' => 'Report Factory']);
@@ -59,6 +89,7 @@ class StockReportPdfTest extends TestCase
         $this->getJson("/api/reports/stock?factory_id={$factory->id}")
             ->assertOk()
             ->assertJsonPath('data.0.id', $designItem->id)
+            ->assertJsonPath('data.0.design_type_name', 'Report Type')
             ->assertJsonPath('data.0.name', 'Report Design')
             ->assertJsonPath('data.0.total_stock', 20)
             ->assertJsonPath('data.0.sold_quantity', 12)

@@ -136,6 +136,15 @@ export default function StockReport() {
 
     const columns = [
         {
+            key: 'design_type_name',
+            label: 'Design Type',
+            render: (report) => (
+                <span className="text-gray-700">
+                    {report.design_type_name || '-'}
+                </span>
+            ),
+        },
+        {
             key: 'name',
             label: 'Designs',
             render: (report) => (

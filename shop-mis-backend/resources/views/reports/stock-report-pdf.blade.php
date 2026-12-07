@@ -133,6 +133,7 @@
         <thead>
             <tr>
                 <th style="width: 5%;">#</th>
+                <th>Design Type</th>
                 <th>Designs</th>
                 <th class="right" style="width: 17%;">Total</th>
                 <th class="right" style="width: 12%;">Sold</th>
@@ -144,6 +145,7 @@
             @forelse ($reports as $report)
                 <tr>
                     <td class="center">{{ $loop->iteration }}</td>
+                    <td>{{ $report['design_type_name'] ?? '-' }}</td>
                     <td>{{ $report['name'] }}</td>
                     <td class="right">{{ number_format($report['total_stock']) }}</td>
                     <td class="right">{{ number_format($report['sold_quantity']) }}</td>
@@ -151,7 +153,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td class="empty" colspan="5">No stock data found.</td>
+                    <td class="empty" colspan="6">No stock data found.</td>
                 </tr>
             @endforelse
         </tbody>

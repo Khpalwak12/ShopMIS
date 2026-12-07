@@ -9,20 +9,20 @@ export default function MainLayout() {
     const [open, setOpen] = useState(false)
 
     return (
-        <div className="min-h-screen bg-slate-50">
+        <div className="min-h-screen bg-slate-100/80">
 
             <Sidebar
                 open={open}
                 setOpen={setOpen}
             />
 
-            <div className="lg:ml-64">
+            <div className="min-h-screen lg:ml-64">
 
                 <Topbar
                     setOpen={setOpen}
                 />
 
-                <main className="p-4 sm:p-6">
+                <main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
 
                     <Outlet />
 

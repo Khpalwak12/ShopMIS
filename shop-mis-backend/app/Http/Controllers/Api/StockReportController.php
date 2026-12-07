@@ -61,6 +61,7 @@ class StockReportController extends Controller
      *
      * @return Collection<int, array{
      *     id: int,
+     *     design_type_name: string|null,
      *     name: string,
      *     total_stock: int,
      *     remaining_stock: int,
@@ -90,8 +91,11 @@ class StockReportController extends Controller
         }
 
         $designItems = $query
+            ->with('designType:id,name')
             ->withSum('stockEntryItems as total_stock', 'total_quantity')
             ->withSum('stockEntryItems as remaining_stock', 'remaining_quantity')
+            ->orderBy('design_type_id')
+            ->orderBy('name')
             ->get();
 
         return $designItems->map(function (DesignItem $designItem): array {
@@ -101,6 +105,9 @@ class StockReportController extends Controller
 
             return [
                 'id' => $designItem->id,
+
+                'design_type_name' => $designItem->designType?->name,
+
                 'name' => $designItem->name,
 
                 'total_stock' => $totalStock,

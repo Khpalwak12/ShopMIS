@@ -1,6 +1,7 @@
 ﻿import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
+    CalendarDays,
     ChevronDown,
     LogOut,
     Menu,
@@ -22,9 +23,26 @@ const initialProfileForm = {
     password_confirmation: '',
 }
 
+const pageTitles = {
+    '/': 'Dashboard',
+    '/factories': 'Factories',
+    '/designs': 'Designs Type',
+    '/design-items': 'Designs',
+    '/colors': 'Colors',
+    '/stock': 'Stock',
+    '/sales': 'Sales',
+    '/customers': 'Customers',
+    '/payments': 'Payments',
+    '/factory-payments': 'Factory Payments',
+    '/expenses': 'Expenses',
+    '/reports': 'Reports',
+    '/users': 'Users & Roles',
+}
+
 export default function Topbar({ setOpen }) {
     const { user, logout, updateProfile } = useAuth()
     const navigate = useNavigate()
+    const location = useLocation()
 
     const [menuOpen, setMenuOpen] = useState(false)
     const [showProfileModal, setShowProfileModal] = useState(false)
@@ -67,6 +85,17 @@ export default function Topbar({ setOpen }) {
         .slice(0, 2)
         .map((part) => part.charAt(0).toUpperCase())
         .join('')
+
+    const currentTitle = location.pathname.startsWith('/reports/stock/')
+        ? 'Stock Report Details'
+        : pageTitles[location.pathname] || 'Dashboard'
+
+    const today = new Date().toLocaleDateString(undefined, {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+    })
 
     const openProfileModal = () => {
         setMenuOpen(false)
@@ -165,66 +194,83 @@ export default function Topbar({ setOpen }) {
 
     return (
         <>
-            <header className="h-16 bg-white border-b flex items-center justify-between px-4 lg:px-6">
+            <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200/70 bg-white/80 px-4 backdrop-blur-xl lg:px-6">
 
-                <button
-                    onClick={() => setOpen(true)}
-                    className="lg:hidden text-slate-600"
-                >
-                    <Menu size={24} />
-                </button>
-
-                <div className="hidden lg:block">
-                    <p className="text-sm text-slate-500">
-                        Wholesale Shop Management System
-                    </p>
-                </div>
-
-                <div className="relative" ref={menuRef}>
+                <div className="flex min-w-0 items-center gap-3">
 
                     <button
-                        type="button"
-                        onClick={() => setMenuOpen((open) => !open)}
-                        className="flex items-center gap-3 rounded-xl border border-transparent px-2 py-1.5 transition hover:border-slate-200 hover:bg-slate-50"
+                        onClick={() => setOpen(true)}
+                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600 lg:hidden"
+                        aria-label="Open menu"
                     >
-
-                        <div className="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center text-sm font-semibold">
-                            {initials}
-                        </div>
-
-                        <div className="hidden sm:block text-left">
-                            <p className="text-sm font-medium text-slate-800">
-                                {user?.name || 'User'}
-                            </p>
-
-                            <p className="flex items-center gap-1 text-xs text-slate-400">
-                                <ShieldCheck size={12} />
-
-                                {user?.role?.name || 'No role'}
-                            </p>
-                        </div>
-
-                        <ChevronDown
-                            size={16}
-                            className={`hidden sm:block text-slate-400 transition ${
-                                menuOpen ? 'rotate-180' : ''
-                            }`}
-                        />
-
+                        <Menu size={20} />
                     </button>
+
+                    <div className="min-w-0">
+                        <p className="hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400 sm:block">
+                            Shop MIS
+                        </p>
+
+                        <h1 className="truncate text-base font-semibold text-slate-800">
+                            {currentTitle}
+                        </h1>
+                    </div>
+
+                </div>
+
+                <div className="flex items-center gap-2 sm:gap-3">
+
+                    <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-500 md:flex">
+                        <CalendarDays size={14} className="text-indigo-500" />
+
+                        {today}
+                    </div>
+
+                    <div className="relative" ref={menuRef}>
+
+                        <button
+                            type="button"
+                            onClick={() => setMenuOpen((open) => !open)}
+                            className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white py-1.5 pl-1.5 pr-2.5 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50/40 sm:pr-3"
+                        >
+
+                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-semibold text-white shadow-sm">
+                                {initials}
+                            </div>
+
+                            <div className="hidden text-left sm:block">
+                                <p className="text-sm font-semibold text-slate-800">
+                                    {user?.name || 'User'}
+                                </p>
+
+                                <p className="flex items-center gap-1 text-[11px] text-slate-500">
+                                    <ShieldCheck size={11} className="text-indigo-500" />
+
+                                    {user?.role?.name || 'No role'}
+                                </p>
+                            </div>
+
+                            <ChevronDown
+                                size={16}
+                                className={`hidden text-slate-400 transition sm:block ${
+                                    menuOpen ? 'rotate-180' : ''
+                                }`}
+                            />
+
+                        </button>
 
 
                     {menuOpen && (
-                        <div className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-xl border bg-white shadow-lg">
+                        <div className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10">
 
                             <button
                                 type="button"
                                 onClick={openProfileModal}
-                                className="w-full border-b bg-slate-50 px-4 py-4 text-left transition hover:bg-slate-100"
+                                className="w-full border-b border-slate-100 bg-gradient-to-br from-indigo-50 via-white to-white px-4 py-4 text-left transition hover:from-indigo-100"
                             >
                                 <div className="flex items-center gap-3">
 
-                                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 text-sm font-semibold text-white">
+                                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-semibold text-white shadow-md shadow-indigo-500/20">
                                         {initials}
                                     </div>
 
@@ -255,7 +301,7 @@ export default function Topbar({ setOpen }) {
                                     onClick={openProfileModal}
                                     className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-700 transition hover:bg-slate-100"
                                 >
-                                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
                                         <Settings size={16} />
                                     </div>
 
@@ -301,6 +347,8 @@ export default function Topbar({ setOpen }) {
 
                 </div>
 
+                </div>
+
             </header>
 
 
@@ -342,8 +390,8 @@ export default function Topbar({ setOpen }) {
                         </div>
                     )}
 
-                    <div className="flex items-center gap-4 rounded-xl border bg-slate-50 p-4">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-900 text-sm font-semibold text-white">
+                    <div className="flex items-center gap-4 rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-white p-4">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-semibold text-white shadow-md shadow-indigo-500/20">
                             {initials}
                         </div>
 
