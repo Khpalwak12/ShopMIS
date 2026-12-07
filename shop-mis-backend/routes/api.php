@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\FactoryController;
 use App\Http\Controllers\Api\FactoryPaymentController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PermissionController;
+use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\SaleController;
 use App\Http\Controllers\Api\StockEntryController;
@@ -40,6 +41,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post(
         'auth/logout',
         [AuthController::class, 'logout']
+    );
+
+    Route::put(
+        'auth/profile',
+        [AuthController::class, 'updateProfile']
     );
 
     /*
@@ -249,6 +255,52 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get(
             'reports/stock/design/{design}',
             [StockReportController::class, 'design']
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Business Report Routes
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            'reports/factories',
+            [ReportController::class, 'factories']
+        );
+
+        Route::get(
+            'reports/factories/pdf',
+            [ReportController::class, 'factoriesPdf']
+        );
+
+        Route::get(
+            'reports/sales',
+            [ReportController::class, 'sales']
+        );
+
+        Route::get(
+            'reports/sales/pdf',
+            [ReportController::class, 'salesPdf']
+        );
+
+        Route::get(
+            'reports/customers',
+            [ReportController::class, 'customers']
+        );
+
+        Route::get(
+            'reports/customers/pdf',
+            [ReportController::class, 'customersPdf']
+        );
+
+        Route::get(
+            'reports/expenses',
+            [ReportController::class, 'expenses']
+        );
+
+        Route::get(
+            'reports/expenses/pdf',
+            [ReportController::class, 'expensesPdf']
         );
     });
 });

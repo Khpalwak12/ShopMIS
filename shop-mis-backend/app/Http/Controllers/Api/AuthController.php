@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -70,6 +71,65 @@ class AuthController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Logged out successfully.',
+        ]);
+    }
+
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (blank($request->input('password'))) {
+            $request->merge([
+                'password' => null,
+                'password_confirmation' => null,
+            ]);
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'username' => [
+                'required',
+                'string',
+                'max:50',
+                'alpha_dash',
+                Rule::unique('users', 'username')->ignore($user->id),
+            ],
+            'email' => [
+                'nullable',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        if (blank($validated['password'] ?? null)) {
+            unset($validated['password']);
+        }
+
+        if (filled($validated['email'] ?? null)) {
+            $user->email = $validated['email'];
+        } elseif (blank($user->email)) {
+            $user->email = $validated['username'].'@shop.local';
+        }
+
+        $user->name = $validated['name'];
+        $user->username = $validated['username'];
+
+        if (isset($validated['password'])) {
+            $user->password = $validated['password'];
+        }
+
+        $user->save();
+
+        $user->load('role.permissions');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Profile updated successfully.',
+            'data' => [
+                'user' => $this->userPayload($user),
+            ],
         ]);
     }
 

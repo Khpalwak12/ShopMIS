@@ -76,6 +76,15 @@ export function AuthProvider({ children }) {
         setUser(null)
     }, [])
 
+    const updateProfile = useCallback(async (payload) => {
+        const response = await api.put('/auth/profile', payload)
+        const updatedUser = response.data?.data?.user ?? null
+
+        setUser(updatedUser)
+
+        return updatedUser
+    }, [])
+
     const can = useCallback(
         (permission) => {
             if (!user) {
@@ -98,9 +107,10 @@ export function AuthProvider({ children }) {
             loading,
             login,
             logout,
+            updateProfile,
             can,
         }),
-        [token, user, loading, login, logout, can]
+        [token, user, loading, login, logout, updateProfile, can]
     )
 
     return (
